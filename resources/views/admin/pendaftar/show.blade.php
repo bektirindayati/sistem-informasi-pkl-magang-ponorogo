@@ -26,7 +26,7 @@
     <x-admin.ringkasan-pendaftar :pendaftaran="$p" />
 
     {{-- VERIFIKASI & DOKUMEN --}}
-    <x-admin.kartu title="Verifikasi &amp; Dokumen" description="Tentukan status pendaftaran, lalu kelola surat dan sertifikat." flush>
+    <x-admin.kartu title="Verifikasi & Penerbitan Dokumen" description="Tentukan status pendaftaran, lalu kelola surat dan sertifikat." flush>
         <div class="divide-y divide-slate-200 px-5 dark:divide-slate-800 md:px-6">
             <x-admin.status-verifikasi :pendaftaran="$p" />
             <x-admin.dokumen jenis="balasan" :pendaftaran="$p" />

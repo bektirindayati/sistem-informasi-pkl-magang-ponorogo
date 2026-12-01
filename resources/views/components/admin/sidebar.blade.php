@@ -5,8 +5,8 @@
               bg-white dark:bg-[#0b1220] border-r border-slate-200 dark:border-slate-800
               text-slate-700 dark:text-slate-300 shadow-xl shadow-slate-200/40 dark:shadow-black/20">
 
-    {{-- Tinggi 80px (h-20) sama dengan .admin-topbar, sehingga garis bawah keduanya sejajar --}}
-    <div class="relative flex h-20 shrink-0 items-center overflow-hidden border-b border-slate-200 dark:border-slate-800 px-5">
+    {{-- Tinggi dikurangi menjadi h-[74px] agar garis bawahnya naik sejajar dengan tepi bawah topbar --}}
+    <div class="relative flex h-[74px] shrink-0 items-center overflow-hidden border-b border-slate-200 dark:border-slate-800 px-5">
         <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-blue-400/10 dark:bg-cyan-500/[0.08] blur-2xl"></div>
         <x-admin.sidebar-brand />
     </div>
@@ -26,8 +26,8 @@
               text-slate-700 dark:text-slate-300 shadow-2xl shadow-slate-900/10 dark:shadow-black/30
               transition-transform duration-300 ease-in-out md:hidden">
 
-    <div class="relative flex h-20 shrink-0 items-center justify-between gap-3 overflow-hidden
-                border-b border-slate-200 dark:border-slate-800 px-5">
+    <div class="relative flex h-[92px] shrink-0 items-center justify-between gap-3 overflow-hidden
+                border-b border-slate-200 dark:border-slate-800 px-5 pt-2">
         <div class="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-blue-400/10 dark:bg-cyan-500/[0.08] blur-2xl"></div>
 
         <x-admin.sidebar-brand />

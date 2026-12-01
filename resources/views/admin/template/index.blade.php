@@ -6,7 +6,7 @@
 
     @php
         $dinasId = $superAdmin ? null : $dinas?->id;
-        $lingkup = $superAdmin ? 'Template Bawaan' : 'Template ' . ($dinas?->nama_dinas ?? 'Dinas');
+        $lingkup = $superAdmin ? 'Template Utama' : 'Template ' . ($dinas?->nama_dinas ?? 'Dinas');
 
         $dipilih = array_key_exists((string) request('jenis'), $slot) ? (string) request('jenis') : array_key_first($slot);
 
@@ -19,8 +19,8 @@
 
             [$label, $warna] = match (true) {
                 (bool) $draf    => ['Menunggu Aktivasi', 'amber'],
-                (bool) $aktif   => [$superAdmin ? 'Template Bawaan' : 'Template Dinas', 'emerald'],
-                (bool) $warisan => ['Template Bawaan', 'blue'],
+                (bool) $aktif   => [$superAdmin ? 'Template Utama' : 'Template Dinas', 'emerald'],
+                (bool) $warisan => ['Template Utama', 'blue'],
                 default         => ['File Cadangan', 'slate'],
             };
 
@@ -53,18 +53,17 @@
     @endphp
 
     @if (session('success'))
-        <x-alert type="success"> {{ session('success') }}</x-alert>
+        <x-alert type="success">{{ session('success') }}</x-alert>
     @endif
     @if (session('error'))
-        <x-alert type="error"> {{ session('error') }}</x-alert>
+        <x-alert type="error">{{ session('error') }}</x-alert>
     @endif
-
-    {{-- PENGANTAR --}}
+{{-- PENGANTAR (Simpel & kompak) --}}
     <x-admin.kartu>
-        <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
             <div class="max-w-2xl">
                 <p class="adm-eyebrow">Pengaturan</p>
-                <h2 class="adm-heading mt-1">{{ $lingkup }}</h2>
+                <h2 class="adm-heading mt-0.5">{{ $lingkup }}</h2>
                 <p class="adm-desc">
                     @if ($superAdmin)
                         Template bawaan dipakai oleh semua dinas yang belum membuat template sendiri.
@@ -74,10 +73,12 @@
                 </p>
             </div>
 
-            <ol class="flex flex-wrap gap-2 text-sm text-slate-600 dark:text-slate-300">
+            <ol class="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 @foreach (['Unduh dan ubah di Word', 'Unggah dan lihat contoh', 'Aktifkan'] as $i => $langkah)
-                    <li class="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 dark:border-slate-700">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white dark:bg-cyan-600">{{ $i + 1 }}</span>
+                    <li class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 dark:border-slate-700 dark:bg-slate-800/70">
+                        <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white dark:bg-cyan-600">
+                            {{ $i + 1 }}
+                        </span>
                         {{ $langkah }}
                     </li>
                 @endforeach
@@ -85,23 +86,30 @@
         </div>
     </x-admin.kartu>
 
-    <div class="grid items-start gap-5 lg:grid-cols-[17rem_minmax(0,1fr)]">
+
+    <div class="grid items-start gap-5 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
 
         {{-- DAFTAR JENIS SURAT --}}
-        <nav class="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="Jenis surat">
+        <nav class="flex gap-2.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="Jenis surat">
             @foreach ($ringkas as $jenis => $r)
                 @php $dibuka = $jenis === $dipilih; @endphp
 
                 <a href="{{ route('admin.template.index', ['jenis' => $jenis]) }}"
                    @if ($dibuka) aria-current="page" @endif
-                   class="min-w-[13rem] shrink-0 rounded-xl border px-4 py-3 transition lg:min-w-0
+                   class="group relative min-w-[13.5rem] shrink-0 rounded-2xl border px-4 py-3.5 transition-all lg:min-w-0
                           {{ $dibuka
-                              ? 'border-blue-300 bg-blue-50 dark:border-cyan-500/40 dark:bg-cyan-500/10'
-                              : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/60' }}">
-                    <p class="text-sm font-semibold {{ $dibuka ? 'text-blue-800 dark:text-cyan-200' : 'text-slate-800 dark:text-slate-100' }}">
+                              ? 'border-blue-300 bg-sky-100 shadow-sm dark:border-cyan-500/40 dark:bg-[#0b1a33]'
+                              : 'border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/70' }}">
+
+                    {{-- Garis indikator kiri saat aktif --}}
+                    @if ($dibuka)
+                        <span class="hidden lg:block absolute left-0 top-1/2 h-8 w-1 -translate-y-1/2 rounded-r-full bg-blue-600 dark:bg-cyan-400"></span>
+                    @endif
+
+                    <p class="text-sm font-bold {{ $dibuka ? 'text-blue-800 dark:text-cyan-300' : 'text-slate-800 group-hover:text-slate-900 dark:text-slate-100' }}">
                         {{ $r['info']['judul'] }}
                     </p>
-                    <span class="adm-badge {{ $lencana[$r['warna']] }} mt-1.5">{{ $r['label'] }}</span>
+                    <span class="adm-badge {{ $lencana[$r['warna']] }} mt-2">{{ $r['label'] }}</span>
                 </a>
             @endforeach
         </nav>
@@ -116,16 +124,21 @@
 
                 {{-- CONTOH HASIL --}}
                 <div class="min-w-0 xl:col-span-3">
-                    <p class="adm-label">Contoh hasil</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="adm-label !mb-0">Contoh hasil</p>
+                        @if ($tampil)
+                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Pratinjau PDF</span>
+                        @endif
+                    </div>
 
-                    <div class="mt-2 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950/40">
+                    <div class="mt-2.5 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/50">
                         @if ($keadaan === 'siap')
                             <iframe src="{{ route('admin.template.pratinjau', $tampil) }}#toolbar=0&navpanes=0"
-                                    title="Contoh hasil {{ $s['info']['judul'] }}" class="h-[32rem] w-full"></iframe>
+                                    title="Contoh hasil {{ $s['info']['judul'] }}" class="h-[32rem] w-full bg-white"></iframe>
 
                         @elseif ($keadaan === 'menunggu')
-                            <div data-menunggu class="flex min-h-[18rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-cyan-500/10 dark:text-cyan-300">
+                            <div data-menunggu class="flex min-h-[20rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-cyan-300">
                                     <svg class="h-6 w-6 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                                         <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-20"/>
                                         <path d="M21 12a9 9 0 00-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
@@ -138,8 +151,8 @@
                                 </div>
 
                                 @if ($macet)
-                                    <div class="mt-2 max-w-md rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-left dark:border-amber-500/25 dark:bg-amber-500/10">
-                                        <p class="text-sm font-semibold text-amber-800 dark:text-amber-200">Belum selesai juga?</p>
+                                    <div class="mt-2 max-w-md rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-left dark:border-amber-500/25 dark:bg-amber-500/10">
+                                        <p class="text-sm font-bold text-amber-800 dark:text-amber-200">Belum selesai juga?</p>
                                         <p class="mt-0.5 text-sm text-amber-800 dark:text-amber-200">
                                             Proses antrean (<code class="font-mono text-xs">php artisan queue:work</code>) mungkin belum berjalan.
                                             Anda bisa membuat contohnya sekarang tanpa antrean.
@@ -156,8 +169,8 @@
                             </div>
 
                         @elseif ($keadaan === 'gagal')
-                            <div class="flex min-h-[18rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">
+                            <div class="flex min-h-[20rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-300">
                                     <x-ikon name="alert" class="h-6 w-6" />
                                 </span>
 
@@ -174,8 +187,8 @@
                             </div>
 
                         @else
-                            <div class="flex min-h-[18rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
-                                <span class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+                            <div class="flex min-h-[20rem] flex-col items-center justify-center gap-3 px-6 py-8 text-center">
+                                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
                                     <x-ikon name="document" class="h-6 w-6" />
                                 </span>
 
@@ -209,17 +222,17 @@
 
                 {{-- TEMPLATE (KODE WORD) --}}
                 <div class="min-w-0 space-y-4 xl:col-span-2">
-                    <p class="adm-label">Template (kode Word)</p>
+                    <p class="adm-label !mb-0">Template (kode Word)</p>
 
                     {{-- Keadaan template --}}
                     @if ($draf)
-                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
-                            <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">Menunggu aktivasi</p>
-                            <p class="mt-0.5 break-words text-sm text-amber-800 dark:text-amber-200">
+                        <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-500/25 dark:bg-amber-500/10">
+                            <p class="text-sm font-bold text-amber-900 dark:text-amber-200">Menunggu aktivasi</p>
+                            <p class="mt-1 break-words text-sm text-amber-800 dark:text-amber-200">
                                 <strong>{{ $draf->nama_asli }}</strong> belum dipakai untuk draf surat. Periksa contoh hasilnya, lalu aktifkan.
                             </p>
 
-                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <div class="mt-3.5 flex flex-wrap items-center gap-2">
                                 <form method="POST" action="{{ route('admin.template.aktifkan', $draf) }}">
                                     @csrf
                                     <button type="submit" class="adm-btn adm-btn-aman">Aktifkan</button>
@@ -235,19 +248,19 @@
                     @endif
 
                     @if ($aktif)
-                        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                             <p class="adm-strong text-sm">Template aktif</p>
-                            <p class="adm-muted mt-0.5 break-words">{{ $aktif->nama_asli }}</p>
-                            <p class="adm-sub">Aktif sejak {{ $aktif->diaktifkan_at?->translatedFormat('d M Y, H:i') }}</p>
+                            <p class="adm-muted mt-1 break-words font-medium text-slate-700 dark:text-slate-200">{{ $aktif->nama_asli }}</p>
+                            <p class="adm-sub mt-0.5">Aktif sejak {{ $aktif->diaktifkan_at?->translatedFormat('d M Y, H:i') }}</p>
 
-                            <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <div class="mt-3.5 flex flex-wrap items-center gap-2">
                                 <a href="{{ route('admin.template.unduh', $aktif) }}" class="adm-btn adm-btn-biru">Unduh Template</a>
 
                                 <form method="POST" action="{{ route('admin.template.hapus', $aktif) }}"
                                       onsubmit="return confirm('{{ $superAdmin ? 'Hapus template bawaan? Draf akan memakai file cadangan sistem.' : 'Kembalikan ke template bawaan? Template dinas ini akan dihapus.' }}')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="adm-btn adm-btn-bahaya">
-                                        {{ $superAdmin ? 'Hapus Template' : 'Kembalikan ke Bawaan' }}
+                                        {{ $superAdmin ? 'Hapus Template' : 'Kembalikan ke Utama' }}
                                     </button>
                                 </form>
                             </div>
@@ -255,7 +268,7 @@
                     @endif
 
                     @if (! $draf && ! $aktif)
-                        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                        <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
                             <p class="adm-muted">
                                 @if ($warisan)
                                     Dinas ini memakai template bawaan. Unduh sebagai dasar, ubah di Word, lalu unggah sebagai template dinas.
@@ -264,34 +277,34 @@
                                 @endif
                             </p>
 
-                            <div class="mt-3">
+                            <div class="mt-3.5">
                                 <a href="{{ $warisan ? route('admin.template.unduh', $warisan) : route('admin.template.sistem', $dipilih) }}"
                                    class="adm-btn adm-btn-biru">
-                                    {{ $warisan ? 'Unduh Template Bawaan' : 'Unduh Template Sistem' }}
+                                    {{ $warisan ? 'Unduh Template Utama' : 'Unduh Template Sistem' }}
                                 </a>
                             </div>
                         </div>
                     @endif
 
-                    {{-- Unggah --}}
+                    {{-- Unggah (Selaras dengan tema biru-cyan SIMANTARA) --}}
                     <form method="POST" action="{{ route('admin.template.unggah', $dipilih) }}" enctype="multipart/form-data"
-                          class="rounded-xl border border-dashed border-violet-300 bg-violet-50/50 p-4 dark:border-violet-500/30 dark:bg-violet-500/5">
+                          class="rounded-2xl border border-dashed border-blue-300 bg-sky-100 p-4 dark:border-slate-700 dark:bg-[#0b1a33]">
                         @csrf
 
                         <p class="adm-strong text-sm">
                             {{ $draf || $aktif ? 'Unggah template pengganti' : 'Unggah template baru' }}
                         </p>
-                        <p class="adm-sub">
+                        <p class="adm-sub mt-1">
                             Format .docx, maksimal 5 MB. Kode <code class="font-mono">${...}</code> jangan diubah.
                             @if ($draf) Mengunggah lagi akan menggantikan draf yang menunggu aktivasi. @endif
                         </p>
 
-                        <div class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                        <div class="mt-3.5 flex flex-col gap-2 sm:flex-row sm:items-center">
                             <input type="file" name="template" accept=".docx" required
-                                   class="adm-input min-w-0 flex-1 cursor-pointer p-1 text-slate-600 dark:text-slate-300
-                                          file:mr-3 file:h-full file:rounded-md file:border-0 file:bg-violet-100 file:px-3 file:text-xs file:font-semibold file:text-violet-700
-                                          dark:file:bg-violet-500/15 dark:file:text-violet-300">
-                            <button type="submit" class="adm-btn adm-btn-ungu">Unggah</button>
+                                   class="adm-input min-w-0 flex-1 cursor-pointer bg-white p-1 text-slate-600 dark:bg-slate-900 dark:text-slate-300
+                                          file:mr-3 file:h-full file:rounded-md file:border-0 file:bg-blue-100 file:px-3 file:text-xs file:font-semibold file:text-blue-700
+                                          dark:file:bg-slate-800 dark:file:text-cyan-300">
+                            <button type="submit" class="adm-btn adm-btn-utama shrink-0">Unggah</button>
                         </div>
 
                         @if ($galat->has('template'))
@@ -302,7 +315,7 @@
                     {{-- Kode yang terdeteksi --}}
                     @php $sumberKode = $draf ?? $aktif; @endphp
                     @if ($sumberKode && $sumberKode->kode)
-                        <details class="rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-700">
+                        <details class="rounded-2xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900/60">
                             <summary class="cursor-pointer text-sm font-semibold text-slate-700 dark:text-slate-200">
                                 {{ count($sumberKode->kode) }} kode terdeteksi
                                 @if ($sumberKode->peringatan)
@@ -312,7 +325,7 @@
 
                             <div class="mt-3 flex flex-wrap gap-1.5">
                                 @foreach ($sumberKode->kode as $k)
-                                    <code class="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-200">${{ '{' . $k . '}' }}</code>
+                                    <code class="rounded-md border border-blue-200 bg-blue-50 px-2 py-0.5 font-mono text-xs text-blue-800 dark:border-slate-700 dark:bg-slate-800 dark:text-cyan-300">${{ '{' . $k . '}' }}</code>
                                 @endforeach
                             </div>
 
@@ -327,7 +340,7 @@
     </div>
 
     {{-- DAFTAR KODE --}}
-    <details class="adm-card adm-card-body">
+    <details class="adm-card adm-card-body rounded-2xl">
         <summary class="adm-title cursor-pointer">Daftar Kode yang Tersedia</summary>
 
         <p class="adm-desc">
@@ -338,14 +351,14 @@
         @foreach ($kode as $grup => $daftarKode)
             <p class="adm-label mt-5">{{ $grup }}</p>
 
-            <div class="mt-1 overflow-x-auto">
+            <div class="mt-1.5 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                 <table class="min-w-[560px] w-full text-left text-sm">
                     <tbody class="divide-y divide-slate-100 text-slate-600 dark:divide-slate-800 dark:text-slate-300">
                         @foreach ($daftarKode as $nama => [$arti, $contoh])
-                            <tr>
-                                <td class="w-56 py-1.5 pr-3 font-mono text-xs text-slate-800 dark:text-slate-100">${{ '{' . $nama . '}' }}</td>
-                                <td class="py-1.5 pr-3">{{ $arti }}</td>
-                                <td class="py-1.5 text-slate-500 dark:text-slate-400">{{ $contoh }}</td>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-900/40">
+                                <td class="w-56 px-3 py-2 font-mono text-xs font-semibold text-blue-700 dark:text-cyan-300">${{ '{' . $nama . '}' }}</td>
+                                <td class="px-3 py-2">{{ $arti }}</td>
+                                <td class="px-3 py-2 text-slate-500 dark:text-slate-400">{{ $contoh }}</td>
                             </tr>
                         @endforeach
                     </tbody>

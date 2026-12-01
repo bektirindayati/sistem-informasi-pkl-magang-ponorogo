@@ -156,8 +156,8 @@
         <div class="max-w-6xl mx-auto">
 
             <x-section-heading
-                eyebrow="Statistik Magang / PKL"
-                title="Statistik Magang / PKL"
+                eyebrow="Statistik PKL & Magang"
+                title="Statistik PKL & Magang"
             >
                 Data pendaftaran dan pemagang pada sistem SiMagang
             </x-section-heading>
@@ -276,23 +276,24 @@
 {{-- ==================== CTA ==================== --}}
 <div class="w-full">
     <div class="max-w-6xl mx-auto mt-4 sm:mt-8 mb-12 sm:mb-16
-                bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-700
-                dark:from-slate-900 dark:via-blue-950 dark:to-slate-900
-                border border-blue-200/50 dark:border-slate-700
+                bg-blue-700 dark:bg-[#0b1a33]
+                border border-blue-600 dark:border-slate-700
                 rounded-3xl p-6 sm:p-12 text-center text-white
-                shadow-xl relative overflow-hidden">
+                shadow-xl shadow-blue-900/15 relative overflow-hidden">
 
-        <div class="absolute inset-0
-                    bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_50%)]
-                    dark:bg-[radial-gradient(circle_at_top_right,rgba(59,130,246,0.2),transparent_50%)]
-                    pointer-events-none"></div>
+        {{-- Tekstur titik halus --}}
+        <div class="pointer-events-none absolute inset-0 opacity-20
+                    [background-image:radial-gradient(#ffffff_1px,transparent_1px)]
+                    [background-size:24px_24px]
+                    [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)]">
+        </div>
 
-        <h3 class="text-xl sm:text-3xl font-extrabold relative z-10">
+        <h3 class="text-xl sm:text-3xl font-extrabold tracking-tight relative z-10">
             Tertarik Bergabung Menjadi Bagian dari Kami?
         </h3>
 
-        <p class="text-blue-50 dark:text-slate-300
-                  text-xs sm:text-base mt-3 max-w-xl mx-auto relative z-10">
+        <p class="text-blue-100 dark:text-slate-300
+                  text-xs sm:text-base mt-3 max-w-xl mx-auto leading-relaxed relative z-10">
             Segera siapkan berkas pengajuan surat pengantar dari kampusmu
             dan pilih instansi tujuanmu sekarang juga.
         </p>
@@ -303,7 +304,7 @@
                       bg-white text-blue-700 hover:bg-blue-50
                       dark:bg-blue-600 dark:text-white dark:hover:bg-blue-500
                       font-bold text-xs sm:text-sm rounded-xl shadow-lg
-                      transition duration-200">
+                      hover:-translate-y-0.5 transition duration-200">
                 <span>Mulai Ajukan Pendaftaran</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"

@@ -1,10 +1,20 @@
 {{-- resources/views/components/admin/sidebar-nav.blade.php --}}
 @php
+    $dariVerifikasi = request()->routeIs('admin.verifikasi.*')
+        || (
+            request()->routeIs('admin.pendaftar.*')
+            && ! request()->routeIs('admin.pendaftar.index')
+            && (
+                request()->query('from') === 'verifikasi'
+                || str_contains(url()->previous(), '/admin/verifikasi')
+            )
+        );
+
     $menu = [
-        ['lihat-dashboard', 'admin.dashboard', 'dashboard', 'Dashboard'],
-        ['lihat-pendaftar', 'admin.pendaftar.index', 'users', 'Data Pendaftar'],
-        ['verifikasi-pendaftar', 'admin.verifikasi.index', 'clipboard-check', 'Verifikasi Berkas'],
-        ['kelola-dokumentasi', 'admin.dokumentasi.index', 'photo', 'Kelola Dokumentasi'],
+        ['lihat-dashboard', 'admin.dashboard', 'dashboard', 'Dashboard', null],
+        ['lihat-pendaftar', 'admin.pendaftar.index', 'users', 'Data Pendaftar', request()->routeIs('admin.pendaftar.*') && ! $dariVerifikasi],
+        ['verifikasi-pendaftar', 'admin.verifikasi.index', 'clipboard-check', 'Verifikasi Berkas', $dariVerifikasi],
+        ['kelola-dokumentasi', 'admin.dokumentasi.index', 'photo', 'Kelola Dokumentasi', null],
     ];
 
     $dataMaster = [
@@ -21,7 +31,6 @@
         ['kelola-template-surat', 'admin.template.index', 'template', 'Template Surat'],
     ];
 
-    // Judul kelompok menu: ukuran = adm-label (text-xs), agar sama dengan label di seluruh panel.
     $judul = 'mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 @endphp
 
@@ -35,9 +44,9 @@
     <p class="{{ $judul }}">Menu Utama</p>
 
     <div class="space-y-1">
-        @foreach ($menu as [$izin, $rute, $ikon, $nama])
+        @foreach ($menu as [$izin, $rute, $ikon, $nama, $aktifCustom])
             @can($izin)
-                <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
+                <x-admin.nav-link :route="$rute" :icon="$ikon" :active="$aktifCustom">{{ $nama }}</x-admin.nav-link>
             @endcan
         @endforeach
     </div>
@@ -77,7 +86,9 @@
 
             <div class="space-y-1">
                 @foreach ($pengaturan as [$izin, $rute, $ikon, $nama])
-                    <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
+                    @can($izin)
+                        <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
+                    @endcan
                 @endforeach
             </div>
         </div>
@@ -86,8 +97,6 @@
 
 {{-- BAGIAN BAWAH SIDEBAR --}}
 <div class="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
-
-    {{-- Ukuran dan warna sama dengan menu di atas (px-3 py-2.5, text-sm font-semibold) --}}
     <form action="{{ route('logout') }}" method="POST" class="m-0">
         @csrf
 
@@ -110,5 +119,4 @@
 
         <p class="text-xs text-slate-500 dark:text-slate-400">SIMANTARA · Kabupaten Ponorogo</p>
     </div>
-
 </div>

@@ -1,17 +1,18 @@
-{{-- <x-admin.nav-link route="admin.pendaftar.index" icon="users">Data Pendaftar</x-admin.nav-link> --}}
-
-@props(['route', 'icon', 'exact' => false])
+{{-- resources/views/components/admin/nav-link.blade.php --}}
+@props(['route', 'icon', 'exact' => false, 'active' => null])
 
 @php
     // Menu index dapat aktif di halaman turunannya,
-    // kecuali jika exact bernilai true.
+    // kecuali jika exact bernilai true atau properti $active dikirim secara manual.
     $pola = str_ends_with($route, '.index')
         ? \Illuminate\Support\Str::beforeLast($route, '.index') . '.*'
         : $route;
 
-    $active = $exact
-        ? request()->routeIs($route)
-        : request()->routeIs($pola);
+    $active = !is_null($active)
+        ? (bool) $active
+        : ($exact
+            ? request()->routeIs($route)
+            : request()->routeIs($pola));
 @endphp
 
 <a href="{{ route($route) }}"

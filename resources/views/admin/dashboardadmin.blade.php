@@ -17,27 +17,27 @@
     ];
 @endphp
 
-    {{-- BANNER --}}
-    <div class="relative overflow-hidden rounded-3xl p-6 md:p-8 text-white shadow-lg dark:shadow-none
-                bg-gradient-to-br from-blue-600 via-blue-700 to-cyan-700
-                dark:bg-none dark:bg-slate-900 dark:border dark:border-slate-800">
+{{-- BANNER ADMIN --}}
+<div class="relative overflow-hidden rounded-3xl border border-sky-300/80 bg-sky-100 p-6 shadow-sm md:p-8
+            dark:border-sky-800/80 dark:bg-[#0d2240] dark:shadow-none">
 
-        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-white/10 dark:bg-cyan-500/10 blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-20 -left-10 w-48 h-48 rounded-full bg-cyan-400/20 dark:bg-blue-500/10 blur-3xl pointer-events-none"></div>
+    <div class="max-w-2xl">
+        <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-white px-3 py-1
+                     text-[10px] font-bold uppercase tracking-wider text-sky-700 md:text-xs
+                     dark:border-sky-700 dark:bg-slate-900 dark:text-sky-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-sky-600 dark:bg-sky-400"></span>
+            {{ $lingkup }}
+        </span>
 
-        <div class="relative z-10 max-w-2xl">
-            <span class="px-3 py-1 rounded-full bg-white/20 text-white dark:bg-slate-800 dark:text-cyan-300
-                         backdrop-blur-md text-[10px] md:text-xs font-bold uppercase tracking-wider mb-3 inline-block">
-                {{ $lingkup }}
-            </span>
+        <h2 class="mb-2 text-xl font-extrabold tracking-tight text-slate-900 md:text-3xl dark:text-white">
+            Selamat Datang, <span class="text-blue-600 dark:text-sky-400">Administrator</span>
+        </h2>
 
-            <h2 class="text-xl md:text-3xl font-extrabold tracking-tight mb-2 text-white">Selamat Datang, Administrator</h2>
-
-            <p class="text-blue-100 dark:text-slate-400 text-xs md:text-sm font-medium leading-relaxed">
-                Kelola data pengajuan magang dan PKL mahasiswa/siswa dengan cepat dan transparan melalui sistem terintegrasi.
-            </p>
-        </div>
+        <p class="text-xs font-medium leading-relaxed text-slate-700 md:text-sm dark:text-slate-300">
+            Kelola data pengajuan magang dan PKL mahasiswa/siswa dengan cepat dan transparan melalui sistem terintegrasi.
+        </p>
     </div>
+</div>
 
     {{-- PERLU TINDAKAN --}}
     <div>

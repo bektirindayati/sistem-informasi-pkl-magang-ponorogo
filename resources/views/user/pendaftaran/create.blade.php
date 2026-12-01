@@ -151,44 +151,54 @@
     <div class="form-wrap mx-auto">
 
         {{-- KARTU UTAMA (banner + formulir dalam satu kartu) --}}
-        <div class="form-card bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div class="form-card bg-white dark:bg-slate-800 rounded-3xl border border-blue-200 dark:border-slate-700 shadow-sm overflow-hidden">
 
             {{-- HEADER --}}
-            <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600
-                        dark:from-[#172554] dark:via-[#1e3a6b] dark:to-[#164e63]
-                        form-banner">
+            <div class="relative overflow-hidden bg-sky-100 dark:bg-[#0b1a33] border-b border-blue-200 dark:border-slate-700 form-banner">
 
-                <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                {{-- Tekstur titik halus --}}
+                <div class="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.12]
+                            [background-image:radial-gradient(#94a3b8_1px,transparent_1px)]
+                            [background-size:24px_24px]
+                            [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]">
+                </div>
+
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
 
                     <div class="flex items-start gap-4">
-                        <div class="hidden sm:flex w-12 h-12 rounded-xl bg-white/15 items-center justify-center shrink-0">
-                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        {{-- Ikon putih bersih dengan aksen biru keunguan (lebih ringan) --}}
+                        <div class="hidden sm:flex w-12 h-12 rounded-2xl bg-white border border-blue-200 text-blue-600 shadow-sm
+                                    dark:bg-slate-800 dark:border-slate-700 dark:text-cyan-400 items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
                             </svg>
                         </div>
 
                         <div>
-                            <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold mb-2.5">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white border border-blue-200 text-blue-700
+                                         dark:bg-slate-800 dark:border-slate-700 dark:text-cyan-300 text-xs font-bold mb-2.5 shadow-sm">
+                                <span class="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-cyan-400"></span>
                                 Portal magang resmi
                             </span>
 
-                            <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                                Formulir Pendaftaran
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                                Formulir <span class="text-blue-600 dark:text-cyan-400">Pendaftaran</span>
                             </h1>
 
-                            <p class="mt-2 text-sm sm:text-[15px] text-white/80 max-w-xl leading-relaxed">
+                            <p class="mt-2 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
                                 Lengkapi data peserta, instansi tujuan, periode magang,
                                 dan surat pengantar dengan benar.
                             </p>
                         </div>
                     </div>
 
-                    {{-- Ringkasan langkah --}}
-                    <ol class="hidden lg:flex items-center gap-2 text-xs font-semibold text-white/90 shrink-0">
+                    {{-- Ringkasan langkah (tanpa /90 agar border biru muncul bersih) --}}
+                    <ol class="hidden lg:flex items-center gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 shrink-0">
                         @foreach (['Instansi', 'Peserta', 'Periode', 'Surat'] as $n => $teks)
-                            <li class="inline-flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-3 py-1.5">
-                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-[11px] font-bold text-indigo-900">{{ $n + 1 }}</span>
+                            <li class="inline-flex items-center gap-2 rounded-full bg-white border border-blue-200
+                                       dark:bg-slate-800 dark:border-slate-700 pl-1.5 pr-3 py-1.5 shadow-sm">
+                                <span class="flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[11px] font-bold text-white">{{ $n + 1 }}</span>
                                 {{ $teks }}
                             </li>
                         @endforeach

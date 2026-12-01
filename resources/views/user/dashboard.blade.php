@@ -166,31 +166,33 @@
 <div class="px-4 sm:px-6">
 <div class="mx-auto max-w-6xl space-y-14 sm:space-y-20">
 
-    {{-- =================== ATAS: SAMBUTAN, PERINGATAN, STATUS =================== --}}
+{{-- =================== ATAS: SAMBUTAN, PERINGATAN, STATUS =================== --}}
     <div class="space-y-4 sm:space-y-5">
 
-        {{-- ---------- Hero ---------- --}}
-        <section class="relative overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-cyan-50
-                        p-5 shadow-sm transition-all duration-300 sm:p-10
-                        dark:border-blue-900/60 dark:from-[#101b35] dark:via-[#14264a] dark:to-[#0b172d] dark:shadow-none">
+        {{-- ---------- 1. Hero (Berdiri sendiri) ---------- --}}
+        <section class="relative overflow-hidden rounded-3xl border border-blue-200 bg-sky-100
+                p-5 shadow-sm transition-all duration-300 sm:p-10
+                dark:border-blue-900/60 dark:bg-[#0b1a33] dark:shadow-none">
 
-            {{-- Cahaya samar --}}
-            <div class="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/10"></div>
-            <div class="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-cyan-300/10 blur-3xl dark:bg-cyan-500/10"></div>
+            {{-- Tekstur titik halus --}}
+            <div class="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.12]
+                        [background-image:radial-gradient(#94a3b8_1px,transparent_1px)]
+                        [background-size:24px_24px]
+                        [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]">
+            </div>
 
             <div class="relative z-10 flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
 
                 <div class="max-w-2xl">
-                    <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-white/80 px-3 py-1 sm:mb-4
+                    <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 sm:mb-4
                                 dark:border-blue-400/20 dark:bg-blue-400/10">
-                        <span class="h-2 w-2 rounded-full bg-blue-500 dark:bg-cyan-400"></span>
+                        <span class="h-2 w-2 rounded-full bg-blue-600 dark:bg-cyan-400"></span>
                         <span class="text-xs font-bold uppercase tracking-wide text-blue-700 dark:text-cyan-300">Dashboard Pengguna</span>
                     </div>
 
-                    <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-slate-800 sm:text-3xl lg:text-4xl dark:text-white">
+                    <h1 class="text-2xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-3xl lg:text-4xl dark:text-white">
                         Selamat datang,
-                        <span class="bg-gradient-to-r from-blue-700 via-cyan-600 to-sky-500 bg-clip-text text-transparent
-                                     dark:from-blue-400 dark:via-cyan-300 dark:to-cyan-200">{{ $user->name }}</span>
+                        <span class="text-blue-600 dark:text-cyan-400">{{ $user->name }}</span>
                     </h1>
 
                     <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600 sm:mt-3 sm:text-base dark:text-slate-300">
@@ -201,7 +203,7 @@
                 {{-- Tombol profil --}}
                 <a href="{{ route('user.profil') }}"
                    class="group flex shrink-0 items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-white p-4 shadow-sm
-                          transition-all hover:border-blue-300 hover:bg-blue-50 hover:shadow-md
+                          transition-all hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md
                           dark:border-slate-700 dark:bg-[#1c2b49] dark:shadow-none dark:hover:border-cyan-500/40 dark:hover:bg-[#263a5e]">
                     <div class="flex items-center gap-3">
                         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition-colors
