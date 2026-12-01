@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\TanggapiStatusDokumen;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SuratBalasan\AksesSuratBalasanRequest;
 use App\Http\Requests\Admin\SuratBalasan\UnggahSuratBalasanRequest;
-use App\Services\PendaftaranNotifier;
 use App\Services\Surat\SuratBalasanService;
 use Illuminate\Http\RedirectResponse;
 
+/** Admin: draf Word, lihat PDF, dan status surat balasan. */
 class SuratBalasanAdminController extends Controller
 {
     use TanggapiStatusDokumen;
@@ -34,26 +34,13 @@ class SuratBalasanAdminController extends Controller
 
     public function status(UnggahSuratBalasanRequest $request): RedirectResponse
     {
-        $status = $request->validated('status_surat');
+        $pendaftaran = $request->pendaftaran();
+        $status      = $request->validated('status_surat');
+        $berkas      = $request->file('surat_balasan');
+        $sebelumnya  = $pendaftaran->suratTerbit();   // dibaca SEBELUM disimpan
 
-        $this->surat->simpanStatus(
-            $request->pendaftaran(),
-            $status,
-            $request->file('surat_balasan')
-        );
+        $this->surat->simpanStatus($pendaftaran, $status, $berkas);
 
-        return $this->tanggapan($status, 'Surat balasan');
-    }
-
-    public function email(
-        AksesSuratBalasanRequest $request,
-        PendaftaranNotifier $notifier
-    ): RedirectResponse {
-        return $this->kirimEmail(
-            $request->pendaftaran(),
-            $notifier,
-            'balasan',
-            'surat balasan'
-        );
+        return $this->tanggapan($status, 'Surat balasan', $sebelumnya, $berkas ? 'diunggah' : null);
     }
 }

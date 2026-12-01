@@ -98,31 +98,22 @@
 
         @empty
 
-            {{-- EMPTY STATE --}}
-            <x-card
-                class="!bg-white dark:!bg-[#111b32]
-                       !border-dashed !border-slate-300 dark:!border-slate-700
-                       text-center !py-12"
-            >
-                <div class="w-16 h-16 mx-auto mb-4 rounded-2xl
-                            bg-blue-50 dark:bg-blue-500/10
-                            border border-blue-100 dark:border-blue-500/20
-                            flex items-center justify-center">
-                    <span class="text-3xl">📭</span>
-                </div>
+{{-- EMPTY STATE --}}
+<x-card class="text-center !py-12">
+    <x-ikon name="inbox" class="mx-auto mb-3 h-10 w-10 text-slate-400 dark:text-slate-500" />
 
-                <h3 class="text-base font-bold text-slate-900 dark:text-white">
-                    Belum Ada Riwayat Pendaftaran
-                </h3>
+    <h2 class="text-base font-semibold text-slate-900 dark:text-white">
+        Belum Ada Riwayat Pendaftaran
+    </h2>
 
-                <p class="text-sm text-slate-600 dark:text-slate-400 mt-2 mb-5">
-                    Pengajuan yang pernah kamu kirim akan muncul di halaman ini.
-                </p>
+    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1 mb-5">
+        Pengajuan yang pernah kamu kirim akan muncul di halaman ini.
+    </p>
 
-                <x-button :href="route('user.pendaftaran.create')">
-                    Daftar Magang
-                </x-button>
-            </x-card>
+    <x-button :href="route('user.pendaftaran.create')">
+        Daftar Sekarang
+    </x-button>
+</x-card>
 
         @endforelse
 

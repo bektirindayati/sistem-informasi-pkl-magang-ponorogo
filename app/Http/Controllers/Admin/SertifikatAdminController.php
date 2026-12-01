@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Admin\Concerns\TanggapiStatusDokumen;
 use App\Http\Controllers\Controller;
 use App\Models\PendaftaranMagang;
-use App\Services\PendaftaranNotifier;
 use App\Services\Surat\SertifikatService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,40 +57,30 @@ class SertifikatAdminController extends Controller
         );
 
         $data = $request->validate([
-    'status_sertifikat' => ['required', Rule::in(['diproses', 'diterbitkan'])],
-    'sertifikat'        => ['nullable', 'array'],
-    'sertifikat.*'      => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
-    'hapus'             => ['nullable', 'array'],
-    'hapus.*'           => ['string', 'max:20'],
-], [
-    'sertifikat.*.mimes' => 'Setiap berkas harus berformat PDF.',
-    'sertifikat.*.max'   => 'Ukuran tiap PDF maksimal 5 MB.',
-    'sertifikat.*.file'  => 'Berkas sertifikat tidak valid.',
-]);
+            'status_sertifikat' => ['required', Rule::in(['diproses', 'diterbitkan'])],
+            'sertifikat'        => ['nullable', 'array'],
+            'sertifikat.*'      => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'hapus'             => ['nullable', 'array'],
+            'hapus.*'           => ['string', 'max:20'],
+        ], [
+            'sertifikat.*.mimes' => 'Setiap berkas harus berformat PDF.',
+            'sertifikat.*.max'   => 'Ukuran tiap PDF maksimal 5 MB.',
+            'sertifikat.*.file'  => 'Berkas sertifikat tidak valid.',
+        ]);
 
-$this->sertifikat->simpanSertifikat(
-    $pendaftaran,
-    $data['status_sertifikat'],
-    $request->file('sertifikat', []),
-    $data['hapus'] ?? []
-);
+        $sebelumnya = $pendaftaran->sertifikatTerbit();   // dibaca SEBELUM disimpan
+        $berkas     = array_filter($request->file('sertifikat', []));
+        $hapus      = $data['hapus'] ?? [];
 
-        return $this->tanggapan(
+        $this->sertifikat->simpanSertifikat(
+            $pendaftaran,
             $data['status_sertifikat'],
-            'Sertifikat'
+            $request->file('sertifikat', []),
+            $hapus
         );
-    }
 
-    public function email(
-        Request $request,
-        int $id,
-        PendaftaranNotifier $notifier
-    ): RedirectResponse {
-        return $this->kirimEmail(
-            $this->cari($request, $id),
-            $notifier,
-            'sertifikat',
-            'sertifikat'
-        );
+        $aksiBerkas = $hapus ? 'dihapus' : ($berkas ? 'diunggah' : null);
+
+        return $this->tanggapan($data['status_sertifikat'], 'Sertifikat', $sebelumnya, $aksiBerkas);
     }
 }

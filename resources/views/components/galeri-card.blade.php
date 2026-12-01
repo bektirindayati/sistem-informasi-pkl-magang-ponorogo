@@ -40,7 +40,7 @@
     {{-- Isi --}}
     <div class="flex flex-1 flex-col p-4">
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-slate-500 dark:text-slate-300">
+<div class="flex flex-col gap-2 text-[13px] text-slate-500 dark:text-slate-300">
             @if($tanggal)
                 <span class="inline-flex items-center gap-1.5">
                     <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -52,14 +52,14 @@
             @endif
 
             @if($tempat)
-                <span class="inline-flex min-w-0 items-center gap-1.5">
-                    <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                              d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
-                    </svg>
-                    <span class="truncate">{{ $tempat }}</span>
-                </span>
-            @endif
+    <span class="inline-flex min-w-0 items-center gap-1.5">
+        <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                  d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+        </svg>
+        <span class="truncate">{{ $tempat }}</span>
+    </span>
+@endif
         </div>
 
         <h3 class="mt-2.5 line-clamp-2 text-base font-bold leading-snug text-slate-900 transition-colors

@@ -7,7 +7,7 @@
 --}}
 @props(['eyebrow' => null, 'title'])
 
-<div class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
+<div class="text-center max-w-3xl mx-auto mb-6 sm:mb-8">
 
     @if ($eyebrow)
         <span class="inline-flex items-center px-3.5 py-1.5 rounded-full

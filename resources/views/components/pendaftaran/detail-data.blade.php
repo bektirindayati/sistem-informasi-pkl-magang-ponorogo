@@ -1,3 +1,4 @@
+{{-- resources/views/components/pendaftaran/detail-data.blade.php --}}
 @props(['pendaftaran'])
 
 @php
@@ -5,23 +6,23 @@
     $kelompok = $pendaftaran->tipe === 'kelompok';
 
     $dataDiri = [
-        'Jenis Pendaftaran' => \App\Models\PendaftaranMagang::TIPE[$pendaftaran->tipe] ?? '-',
-        'Nama Lengkap'      => $pendaftaran->nama_lengkap,
-        'Kategori'          => $pendaftaran->kategori,
-        'NIM / NISN'        => $pendaftaran->nim_nisn,
+        'Jenis Pendaftaran'     => \App\Models\PendaftaranMagang::TIPE[$pendaftaran->tipe] ?? '-',
+        'Nama Lengkap'          => $pendaftaran->nama_lengkap,
+        'Kategori'              => $pendaftaran->kategori,
+        'NIM / NISN'            => $pendaftaran->nim_nisn,
         'Nomor Surat Pengantar' => $pendaftaran->nomor_surat_pengantar,
-        'No. WhatsApp / HP' => $pendaftaran->no_hp,
-        'Asal Instansi'     => $pendaftaran->instansi,
-        'Jurusan'           => $pendaftaran->jurusan,
+        'No. WhatsApp / HP'     => $pendaftaran->no_hp,
+        'Asal Instansi'         => $pendaftaran->instansi,
+        'Jurusan'               => $pendaftaran->jurusan,
     ];
 
     $labelAnggota = [
-        'nama_lengkap' => 'Nama Lengkap',
-        'nim_nisn'     => 'NIM / NISN',
+        'nama_lengkap'          => 'Nama Lengkap',
+        'nim_nisn'              => 'NIM / NISN',
         'nomor_surat_pengantar' => 'Nomor Surat Pengantar',
-        'instansi'     => 'Asal Instansi',
-        'jurusan'      => 'Jurusan',
-        'no_hp'        => 'No. WhatsApp / HP',
+        'instansi'              => 'Asal Instansi',
+        'jurusan'               => 'Jurusan',
+        'no_hp'                 => 'No. WhatsApp / HP',
     ];
 
     $instansiPeriode = [
@@ -31,111 +32,105 @@
         'Tanggal Selesai' => $tgl($pendaftaran->tanggal_selesai),
     ];
 
-    $kartu = 'rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm dark:shadow-none p-6';
-    $judul = 'text-lg font-bold text-slate-900 dark:text-white';
-    $kecil = 'text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
-    $isi   = 'mt-1 text-base font-medium text-slate-600 dark:text-slate-300 break-words';
-    $grid  = 'grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4';
+    $grid = 'grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2';
 @endphp
 
-<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+<div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
 
-    <div class="xl:col-span-2 space-y-6">
+    <div class="space-y-6 xl:col-span-2">
 
         {{-- DATA DIRI / KETUA KELOMPOK --}}
-        <div class="{{ $kartu }}">
-            <h3 class="{{ $judul }}">{{ $kelompok ? 'Data Ketua Kelompok' : 'Data Diri & Akademik' }}</h3>
+        <section class="usr-card usr-card-body">
+            <h3 class="usr-title">{{ $kelompok ? 'Data Ketua Kelompok' : 'Data Diri & Akademik' }}</h3>
 
             <dl class="mt-5 {{ $grid }}">
                 @foreach ($dataDiri as $nama => $nilai)
                     <div>
-                        <dt class="{{ $kecil }}">{{ $nama }}</dt>
-                        <dd class="{{ $isi }}">{{ $nilai ?: '-' }}</dd>
+                        <dt class="usr-label">{{ $nama }}</dt>
+                        <dd class="usr-value">{{ $nilai ?: '-' }}</dd>
                     </div>
                 @endforeach
             </dl>
-        </div>
+        </section>
 
         {{-- ANGGOTA KELOMPOK --}}
         @if ($kelompok)
-            <div class="{{ $kartu }}">
-                <h3 class="{{ $judul }}">Anggota Kelompok ({{ $pendaftaran->anggotas->count() }})</h3>
+            <section class="usr-card usr-card-body">
+                <h3 class="usr-title">Anggota Kelompok ({{ $pendaftaran->anggotas->count() }})</h3>
 
                 <div class="mt-4 space-y-3">
                     @forelse ($pendaftaran->anggotas as $a)
-                        <div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-4">
-                            <p class="{{ $kecil }}">Anggota {{ $loop->iteration }}</p>
+                        <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                            <p class="usr-label">Anggota {{ $loop->iteration }}</p>
 
                             <dl class="mt-3 {{ $grid }}">
                                 @foreach ($labelAnggota as $kolom => $label)
                                     <div>
-                                        <dt class="{{ $kecil }}">{{ $label }}</dt>
-                                        <dd class="{{ $isi }}">{{ $a->{$kolom} ?: '-' }}</dd>
+                                        <dt class="usr-label">{{ $label }}</dt>
+                                        <dd class="usr-value">{{ $a->{$kolom} ?: '-' }}</dd>
                                     </div>
                                 @endforeach
                             </dl>
-                                                        </dl>
 
                             @if ($a->surat_pengantar)
                                 <a href="{{ asset('storage/' . $a->surat_pengantar) }}" target="_blank" rel="noopener"
-                                   class="mt-3 inline-flex rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-sm font-semibold text-blue-700
-                                          hover:bg-blue-100 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300">
+                                   class="usr-btn usr-btn-sm usr-btn-lembut mt-3">
                                     Lihat Surat Pengantar
                                 </a>
                             @endif
                         </div>
                     @empty
-                        <p class="text-base text-slate-500 dark:text-slate-400">Belum ada anggota.</p>
+                        <p class="usr-muted">Belum ada anggota.</p>
                     @endforelse
                 </div>
-            </div>
+            </section>
         @endif
 
         {{-- INSTANSI TUJUAN & PERIODE --}}
-        <div class="{{ $kartu }}">
-            <h3 class="{{ $judul }}">Instansi Tujuan &amp; Periode</h3>
+        <section class="usr-card usr-card-body">
+            <h3 class="usr-title">Instansi Tujuan &amp; Periode</h3>
 
             <dl class="mt-5 {{ $grid }}">
                 @foreach ($instansiPeriode as $nama => $nilai)
                     <div>
-                        <dt class="{{ $kecil }}">{{ $nama }}</dt>
-                        <dd class="{{ $isi }}">{{ $nilai ?: '-' }}</dd>
+                        <dt class="usr-label">{{ $nama }}</dt>
+                        <dd class="usr-value">{{ $nilai ?: '-' }}</dd>
                     </div>
                 @endforeach
             </dl>
-        </div>
+        </section>
 
         {{-- BERKAS TERLAMPIR --}}
-        <div class="{{ $kartu }}">
-            <h3 class="{{ $judul }}">Berkas Terlampir</h3>
+        <section class="usr-card usr-card-body">
+            <h3 class="usr-title">Berkas Terlampir</h3>
 
-            <div class="mt-4 flex flex-wrap gap-2">
+            <div class="mt-4 flex flex-wrap items-center gap-2">
                 @foreach (['surat_pengantar' => 'Surat Pengantar', 'proposal' => 'Proposal'] as $kolom => $nama)
                     @if (filled($pendaftaran->{$kolom}))
                         <a href="{{ asset('storage/' . $pendaftaran->{$kolom}) }}" target="_blank" rel="noopener"
-                           class="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700
-                                  dark:bg-blue-500/10 dark:hover:bg-blue-500/20 dark:text-blue-300
-                                  text-sm font-semibold transition">
+                           class="usr-btn usr-btn-sm usr-btn-lembut">
                             {{ $nama }}
                         </a>
                     @else
-                        <span class="px-4 py-2 rounded-xl bg-slate-100 text-slate-400
-                                     dark:bg-slate-800 dark:text-slate-500 text-sm font-medium">
-                            Tidak ada {{ strtolower($nama) }}
-                        </span>
+                        <span class="usr-badge usr-badge-slate">Tidak ada {{ strtolower($nama) }}</span>
                     @endif
                 @endforeach
             </div>
-        </div>
+        </section>
 
     </div>
 
     {{-- INFORMASI PENGAJUAN --}}
-    <div class="space-y-6">
-        <div class="{{ $kartu }} space-y-2 text-sm text-slate-500 dark:text-slate-400">
+    <aside class="usr-card usr-card-top usr-card-body space-y-3">
+        <div>
+            <p class="usr-label">Status</p>
+            <div class="mt-1"><x-status-badge :status="$pendaftaran->status" /></div>
+        </div>
+
+        <div class="space-y-1 border-t border-slate-200 pt-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
             <p>Diajukan: {{ $pendaftaran->created_at?->translatedFormat('d M Y, H:i') ?? '-' }}</p>
             <p>Terakhir diperbarui: {{ $pendaftaran->updated_at?->translatedFormat('d M Y, H:i') ?? '-' }}</p>
         </div>
-    </div>
+    </aside>
 
 </div>

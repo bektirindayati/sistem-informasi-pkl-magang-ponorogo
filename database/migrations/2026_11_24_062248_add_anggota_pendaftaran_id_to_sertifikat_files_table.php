@@ -8,19 +8,23 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('sertifikat_files', function (Blueprint $table) {
-            $table->foreignId('anggota_pendaftaran_id')
-                ->nullable()
-                ->after('pendaftaran_magang_id')
-                ->constrained('anggota_pendaftarans')
-                ->nullOnDelete();
-        });
+        if (! Schema::hasColumn('sertifikat_files', 'anggota_pendaftaran_id')) {
+            Schema::table('sertifikat_files', function (Blueprint $table) {
+                $table->foreignId('anggota_pendaftaran_id')
+                    ->nullable()
+                    ->after('pendaftaran_magang_id')
+                    ->constrained('anggota_pendaftarans')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('sertifikat_files', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('anggota_pendaftaran_id');
-        });
+        if (Schema::hasColumn('sertifikat_files', 'anggota_pendaftaran_id')) {
+            Schema::table('sertifikat_files', function (Blueprint $table) {
+                $table->dropConstrainedForeignId('anggota_pendaftaran_id');
+            });
+        }
     }
 };

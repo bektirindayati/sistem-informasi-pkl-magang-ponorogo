@@ -1,26 +1,14 @@
 @extends('admin.layout.app')
 
-@section('page-title', 'Data Seluruh Pendaftar')
+@section('page-title', 'Data Pendaftar')
 
 @section('content')
 
     @php
         $tgl = fn ($d) => $d ? \Carbon\Carbon::parse($d)->translatedFormat('d M Y') : null;
 
-        $badge = [
-            'pending'  => 'bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
-            'diterima' => 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
-            'revisi'   => 'bg-orange-50 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
-            'ditolak'  => 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',
-            'selesai'  => 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
-        ];
-        $label = [
-            'pending' => 'Menunggu Verifikasi', 'revisi' => 'Perlu Revisi', 'diterima' => 'Diterima',
-            'ditolak' => 'Ditolak', 'selesai' => 'Selesai Magang',
-        ];
-
-                $seksi = $filter ? [[
-            'kunci' => 'filter', 'aksen' => 'border-l-blue-500',
+        $seksi = $filter ? [[
+            'kunci' => 'filter',
             'title' => $filter['judul'], 'description' => $filter['keterangan'],
             'data' => $daftarFilter, 'kosong' => 'Tidak ada pendaftar pada daftar ini.',
         ]] : [
@@ -41,48 +29,43 @@
             ],
         ];
 
-                $total = collect($seksi)->sum(fn ($s) => count($s['data']));
+        $total = collect($seksi)->sum(fn ($s) => count($s['data']));
     @endphp
 
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800
-                    shadow-sm dark:shadow-none overflow-hidden">
+    <section class="adm-card min-w-0 overflow-hidden">
 
         {{-- HEADER: judul + pencarian (menyaring semua tab saat mengetik) --}}
-        <div class="px-6 py-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="adm-card-head lg:items-center">
             <div>
-                <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Data Pendaftar</h2>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                <h2 class="adm-title">Data Pendaftar</h2>
+                <p class="adm-desc">
                     <span id="hitungTampil" class="font-semibold text-slate-700 dark:text-slate-200">{{ $total }}</span>
                     dari {{ $total }} pengajuan
                 </p>
             </div>
 
-            <div class="relative lg:w-[420px]">
-                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+            <div class="relative w-full lg:w-[420px]">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
                      fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
                 </svg>
                 <input type="search" id="cari" autocomplete="off"
-                       placeholder="Ketik nama atau NIM, termasuk anggota kelompok..."
-                       class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-700
-                              bg-white dark:bg-slate-950/60 text-sm text-slate-700 dark:text-slate-100
-                              placeholder:text-slate-400 dark:placeholder:text-slate-500
-                              focus:outline-none focus:border-cyan-600 focus:ring-2 focus:ring-cyan-100 dark:focus:ring-cyan-500/20">
+                       placeholder="Cari nama atau NIM, termasuk anggota kelompok..."
+                       class="adm-input pl-9">
             </div>
         </div>
 
         {{-- TAB --}}
-        <div class="px-6 flex gap-6 border-b border-slate-200 dark:border-slate-800 overflow-x-auto" role="tablist">
+        <div class="flex gap-6 overflow-x-auto border-b border-slate-200 px-5 md:px-6 dark:border-slate-800" role="tablist">
             @foreach ($seksi as $s)
                 <button type="button" role="tab" data-tab="{{ $s['kunci'] }}"
                         aria-selected="{{ $loop->first ? 'true' : 'false' }}"
                         class="-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent py-3 text-sm font-semibold
-                               text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition
+                               text-slate-500 transition hover:text-slate-800 dark:text-slate-400 dark:hover:text-white
                                aria-selected:border-cyan-600 aria-selected:text-cyan-700
                                dark:aria-selected:border-cyan-400 dark:aria-selected:text-cyan-300">
                     {{ $s['title'] }}
-                    <span data-hitung class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600
-                                             dark:bg-slate-800 dark:text-slate-300">{{ count($s['data']) }}</span>
+                    <span data-hitung class="adm-badge adm-badge-slate !py-0.5">{{ count($s['data']) }}</span>
                 </button>
             @endforeach
         </div>
@@ -90,22 +73,21 @@
         {{-- PANEL TIAP TAB --}}
         @foreach ($seksi as $s)
             <div data-seksi="{{ $s['kunci'] }}" role="tabpanel" class="{{ $loop->first ? '' : 'hidden' }}">
-                <p class="px-6 py-3 text-sm text-slate-500 dark:text-slate-400">{{ $s['description'] }}</p>
+                <p class="adm-muted px-5 py-3 md:px-6">{{ $s['description'] }}</p>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse min-w-[720px]">
+                    <table class="adm-table min-w-[720px]">
                         <thead>
-                            <tr class="bg-slate-50 dark:bg-slate-950/50 border-y border-slate-200 dark:border-slate-800
-                                       text-slate-600 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
-                                <th class="py-3 px-6">Nama Pendaftar</th>
-                                <th class="py-3 px-6">Asal Instansi / Sekolah</th>
-                                <th class="py-3 px-6">Periode Magang</th>
-                                <th class="py-3 px-6">Status</th>
-                                <th class="py-3 px-6 text-right">Aksi</th>
+                            <tr>
+                                <th>Nama Pendaftar</th>
+                                <th>Asal Instansi / Sekolah</th>
+                                <th>Periode Magang</th>
+                                <th>Status</th>
+                                <th class="text-right">Aksi</th>
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
+                        <tbody>
                             @foreach ($s['data'] as $item)
                                 @php
                                     $cari = \Illuminate\Support\Str::lower(
@@ -117,48 +99,38 @@
                                     $akhir = $tgl($item->tanggal_selesai);
                                 @endphp
 
-                                <tr data-cari="{{ $cari }}" class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
-                                    <td class="py-4 px-6">
-                                        <div class="font-semibold text-slate-900 dark:text-slate-100">{{ $item->nama_lengkap ?? '-' }}</div>
+                                <tr data-cari="{{ $cari }}">
+                                    <td>
+                                        <p class="adm-strong">{{ $item->nama_lengkap ?? '-' }}</p>
                                         @if ($item->nim_nisn)
-                                            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $item->nim_nisn }}</div>
+                                            <p class="adm-sub">{{ $item->nim_nisn }}</p>
                                         @endif
                                         @if ($item->tipe === 'kelompok')
                                             <div class="mt-1"><x-admin.badge-kelompok :pendaftaran="$item" /></div>
                                         @endif
                                     </td>
 
-                                    <td class="py-4 px-6">{{ $item->instansi ?? '-' }}</td>
+                                    <td>{{ $item->instansi ?? '-' }}</td>
 
-                                    <td class="py-4 px-6 whitespace-nowrap text-slate-500 dark:text-slate-400">
+                                    <td class="whitespace-nowrap">
                                         {{ ($mulai || $akhir) ? ($mulai ?? '-') . ' – ' . ($akhir ?? '-') : '-' }}
                                     </td>
 
-                                    <td class="py-4 px-6">
-                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $badge[$item->status] ?? $badge['pending'] }}">
-                                            {{ $label[$item->status] ?? ucfirst($item->status) }}
-                                        </span>
-                                    </td>
+                                    <td><x-admin.badge-status :status="$item->status" /></td>
 
-                                    <td class="py-4 px-6 text-right">
-                                        <a href="{{ route('admin.pendaftar.show', $item->id) }}"
-                                           class="inline-flex h-8 items-center px-3 rounded-lg text-xs font-bold transition
-                                                  bg-slate-100 hover:bg-slate-200 text-slate-700
-                                                  dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200">
-                                            Detail
-                                        </a>
+                                    <td>
+                                        <div class="flex justify-end">
+                                            <a href="{{ route('admin.pendaftar.show', $item->id) }}" class="adm-btn adm-btn-sm adm-btn-netral">Detail</a>
+                                        </div>
                                     </td>
                                 </tr>
 
                                 {{-- Anggota kelompok: tersembunyi, baru tampil saat pencarian cocok --}}
                                 @if ($item->tipe === 'kelompok' && $item->anggotas->isNotEmpty())
-                                    <tr data-anggota class="hidden !border-t-0">
-                                        <td colspan="5" class="px-6 pb-4 pt-0">
-                                            <div class="rounded-xl border border-slate-200 dark:border-slate-800
-                                                        bg-slate-50/70 dark:bg-slate-950/40 px-4 py-3">
-                                                <p class="text-xs font-bold text-slate-500 dark:text-slate-400">
-                                                    Anggota kelompok ({{ $item->anggotas->count() }})
-                                                </p>
+                                    <tr data-anggota class="hidden">
+                                        <td colspan="5" class="!pt-0">
+                                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-950/40">
+                                                <p class="adm-label">Anggota kelompok ({{ $item->anggotas->count() }})</p>
 
                                                 <ul class="mt-2 divide-y divide-slate-200/70 dark:divide-slate-800">
                                                     @foreach ($item->anggotas as $a)
@@ -180,14 +152,12 @@
 
                             @if (count($s['data']) === 0)
                                 <tr data-kosong>
-                                    <td colspan="5" class="py-12 px-6 text-center text-slate-400 dark:text-slate-500 font-semibold">{{ $s['kosong'] }}</td>
+                                    <td colspan="5" class="adm-kosong">{{ $s['kosong'] }}</td>
                                 </tr>
                             @endif
 
                             <tr data-hasil-kosong class="hidden">
-                                <td colspan="5" class="py-12 px-6 text-center text-slate-400 dark:text-slate-500 font-semibold">
-                                    Tidak ada hasil untuk pencarian ini di tab ini.
-                                </td>
+                                <td colspan="5" class="adm-kosong">Tidak ada hasil untuk pencarian ini di tab ini.</td>
                             </tr>
                         </tbody>
                     </table>

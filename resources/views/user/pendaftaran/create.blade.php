@@ -12,13 +12,11 @@
             background-color: #eef1f6;
         }
 
-        /* Lebar kartu: lebih ramping agar isi terasa satu kesatuan. Ubah 60rem bila perlu. */
         .form-wrap {
             width: 100%;
             max-width: 60rem;
         }
 
-        /* Satu kartu utuh */
         .form-card {
             box-shadow:
                 0 1px 2px rgba(15, 23, 42, 0.05),
@@ -31,32 +29,19 @@
             box-shadow: none;
         }
 
-        /* Jarak tepi: banner dan isi formulir memakai tepi kiri yang sama */
-        .form-banner {
-            padding: 28px 24px;
-        }
-
-        .form-body {
-            padding: 24px 20px 28px;
-        }
+        .form-banner { padding: 28px 24px; }
+        .form-body   { padding: 24px 20px 28px; }
 
         @media (min-width: 640px) {
-            .form-banner {
-                padding: 32px 44px;
-            }
-
-            .form-body {
-                padding: 36px 44px 40px;
-            }
+            .form-banner { padding: 32px 44px; }
+            .form-body   { padding: 36px 44px 40px; }
         }
 
-        /* Jarak antar kolom/baris isian */
         .form-grid {
             column-gap: 20px;
             row-gap: 16px;
         }
 
-        /* Seksi dipisahkan garis tipis, bukan kartu */
         .form-section + .form-section {
             margin-top: 28px;
             padding-top: 28px;
@@ -72,7 +57,12 @@
             padding-top: 24px;
         }
 
-        /* Kolom isian lebih menyatu dengan kartu: latar abu sangat muda, tanpa bayangan (mode terang) */
+        /* Baris surat anggota yang belum lengkap saat menekan Kirim */
+        [data-baris-surat][data-galat="1"] {
+            border-color: #fb7185;
+        }
+
+        /* Kolom isian lebih menyatu dengan kartu (mode terang) */
         html:not(.dark) .form-card :is(
             input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
             select
@@ -88,18 +78,9 @@
             background-color: #ffffff;
         }
 
-        /* Teks pendukung dalam kartu - mode gelap */
-        html.dark .form-section .text-slate-500 {
-            color: #b7c5da;
-        }
-
-        html.dark .form-section .text-slate-400 {
-            color: #a9bad2;
-        }
-
-        html.dark .form-section .text-slate-800 {
-            color: #f1f5f9;
-        }
+        html.dark .form-section .text-slate-500 { color: #b7c5da; }
+        html.dark .form-section .text-slate-400 { color: #a9bad2; }
+        html.dark .form-section .text-slate-800 { color: #f1f5f9; }
     </style>
 @endpush
 
@@ -138,14 +119,19 @@
 
     $tipe = old('tipe', $pendaftaran?->tipe ?? 'mandiri');
 
+    // Kelas awal untuk elemen yang bergantung pada jenis pendaftaran (data-hanya), supaya tidak berkedip.
+    $hKel = $tipe === 'kelompok' ? '' : 'hidden';
+    $hMan = $tipe === 'mandiri' ? '' : 'hidden';
+
+    $deskTipe = [
+        'mandiri'  => 'Mendaftar seorang diri.',
+        'kelompok' => 'Ketua mendaftarkan seluruh anggota (maks. ' . \App\Models\PendaftaranMagang::MAKS_PESERTA . ' orang).',
+    ];
+
     $anggotaTersimpan = $pendaftaran?->anggotas ?? collect();
 
     $suratAnggota = $anggotaTersimpan->mapWithKeys(
-        fn ($a) => [
-            $a->id => $a->surat_pengantar
-                ? asset('storage/' . $a->surat_pengantar)
-                : null,
-        ]
+        fn ($a) => [$a->id => $a->surat_pengantar ? asset('storage/' . $a->surat_pengantar) : null]
     );
 
     $anggotaAwal = collect(
@@ -156,16 +142,12 @@
                 ->all()
         )
     )
-        ->map(fn ($a) => $a + [
-            'surat' => $suratAnggota->get($a['id'] ?? 0),
-        ])
+        ->map(fn ($a) => $a + ['surat' => $suratAnggota->get($a['id'] ?? 0)])
         ->values()
         ->all();
 @endphp
 
-{{-- Jarak atas diatur oleh layout (pt-24 / pt-28); halaman ini tidak menambah padding atas. --}}
 <div class="pb-12 px-4 sm:px-6">
-    {{-- Lebar konten sengaja lebih sempit dari navbar (max-w-5xl) agar kolom input nyaman dibaca. --}}
     <div class="form-wrap mx-auto">
 
         {{-- KARTU UTAMA (banner + formulir dalam satu kartu) --}}
@@ -196,15 +178,15 @@
                             </h1>
 
                             <p class="mt-2 text-sm sm:text-[15px] text-white/80 max-w-xl leading-relaxed">
-                                Lengkapi data diri, instansi tujuan, periode magang,
-                                dan berkas persyaratan dengan benar.
+                                Lengkapi data peserta, instansi tujuan, periode magang,
+                                dan surat pengantar dengan benar.
                             </p>
                         </div>
                     </div>
 
                     {{-- Ringkasan langkah --}}
                     <ol class="hidden lg:flex items-center gap-2 text-xs font-semibold text-white/90 shrink-0">
-                        @foreach (['Instansi', 'Data diri', 'Periode', 'Surat'] as $n => $teks)
+                        @foreach (['Instansi', 'Peserta', 'Periode', 'Surat'] as $n => $teks)
                             <li class="inline-flex items-center gap-2 rounded-full bg-white/10 pl-1.5 pr-3 py-1.5">
                                 <span class="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-[11px] font-bold text-indigo-900">{{ $n + 1 }}</span>
                                 {{ $teks }}
@@ -256,7 +238,6 @@
                     action="{{ $isEdit ? route('user.pendaftaran.update', $pendaftaran->id) : route('user.pendaftaran.store') }}"
                     method="POST"
                     enctype="multipart/form-data"
-                    class=""
                     novalidate
                 >
                     @csrf
@@ -265,16 +246,15 @@
                         @method('PUT')
                     @endif
 
-                    {{-- SECTION 1: INSTANSI TUJUAN --}}
+                    {{-- ============ LANGKAH 1: INSTANSI TUJUAN ============ --}}
                     <div class="form-section">
-                        <x-step-heading number="1" variant="blue">
+                        <x-step-heading number="1">
                             Instansi Tujuan
                             <x-slot name="desc">Tentukan instansi dan bidang penempatan magang.</x-slot>
                         </x-step-heading>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
 
-                            {{-- DINAS --}}
                             <x-form.select
                                 name="dinas_id"
                                 label="Instansi / Dinas Tujuan"
@@ -313,10 +293,11 @@
                         </div>
                     </div>
 
-                    {{-- SECTION 2: INFORMASI AKADEMIK & DATA DIRI --}}
+                    {{-- ============ LANGKAH 2: DATA PESERTA ============ --}}
                     <div class="form-section">
-                        <x-step-heading number="2" variant="blue">
-                            Informasi Akademik &amp; Data Diri
+                        <x-step-heading number="2">
+                            Data Peserta
+                            <x-slot name="desc">Pilih jenis pendaftaran, lalu isi data diri. Surat pengantar diisi di langkah 4.</x-slot>
                         </x-step-heading>
 
                         <div class="space-y-5">
@@ -327,36 +308,40 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     @foreach (\App\Models\PendaftaranMagang::TIPE as $nilai => $label)
-                                        <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition
+                                        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition
                                                       border-slate-200 dark:border-slate-600
                                                       has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50
                                                       dark:has-[:checked]:bg-indigo-500/10">
                                             <input type="radio" name="tipe" value="{{ $nilai }}"
-                                                   class="text-indigo-600 focus:ring-indigo-500"
+                                                   class="mt-1 text-indigo-600 focus:ring-indigo-500"
                                                    @checked($tipe === $nilai)>
-                                            <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $label }}</span>
+                                            <span>
+                                                <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">{{ $label }}</span>
+                                                <span class="block mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $deskTipe[$nilai] ?? '' }}</span>
+                                            </span>
                                         </label>
                                     @endforeach
                                 </div>
                             </div>
 
-                            <div id="petunjukKelompok" class="hidden rounded-xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-500/10 px-4 py-3">
+                            {{-- PETUNJUK KELOMPOK --}}
+                            <div id="petunjukKelompok" data-hanya="kelompok"
+                                 class="{{ $hKel }} rounded-xl border border-indigo-200 dark:border-indigo-500/25 bg-indigo-50/70 dark:bg-indigo-500/10 px-4 py-3">
                                 <p class="text-sm font-bold text-indigo-800 dark:text-indigo-200">Cara mengisi pendaftaran kelompok</p>
                                 <ol class="mt-1.5 list-decimal list-inside space-y-0.5 text-xs leading-relaxed text-indigo-900/80 dark:text-indigo-200/80">
                                     <li>Anda mengisi sebagai ketua. Data ketua diambil dari profil.</li>
-                                    <li>Tambahkan setiap anggota. <strong>Setiap orang, termasuk Anda, memiliki nomor dan file surat pengantar sendiri.</strong></li>
-                                    <li>Tanggal, pengirim, dan kota surat cukup diisi sekali di bagian 4 dan berlaku untuk semua.</li>
+                                    <li>Tambahkan setiap anggota di bawah. Cukup data diri.</li>
+                                    <li><strong>Setiap orang, termasuk Anda, memiliki nomor dan file surat pengantar sendiri.</strong> Semuanya diisi di langkah 4.</li>
                                 </ol>
                             </div>
 
-                            <p id="labelKetua" class="hidden text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                Data Ketua Kelompok
-                                <span class="normal-case font-medium">(diambil dari profil Anda)</span>
-                            </p>
+                            {{-- DATA KETUA / PENDAFTAR --}}
+                            <div data-hanya="kelompok" class="{{ $hKel }}">
+                                <x-form.subjudul judul="Data ketua kelompok">Diambil dari profil Anda.</x-form.subjudul>
+                            </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
 
-                                {{-- Kategori: lebar satu kolom, sejajar dengan kolom di bawahnya --}}
                                 <x-form.select name="kategori" label="Kategori Pendaftar" required>
                                     <option value="">-- Pilih Kategori --</option>
                                     @foreach (\App\Models\PendaftaranMagang::KATEGORI as $nilai => $label)
@@ -380,34 +365,22 @@
                                 <x-form.input name="no_hp" id="no_hp" label="No. WhatsApp / HP Aktif" required
                                               placeholder="Contoh: 081234567890" inputmode="numeric" :value="$isi('no_hp')"
                                               oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
-
-                                <x-form.input name="nomor_surat_pengantar" label="Nomor Surat Pengantar" required
-                                              placeholder="Contoh: B/20069/UN38.I.1/TU.00/2026"
-                                              :value="old('nomor_surat_pengantar', $pendaftaran?->nomor_surat_pengantar)" />
-
-                                <div>
-                                    <x-form.file name="surat_pengantar" label="Surat Pengantar" :required="! $hasSuratPengantar" accept=".pdf" compact
-                                                 :hint="$hasSuratPengantar
-                                                     ? 'File saat ini: ' . basename($pendaftaran->surat_pengantar) . '. Pilih file baru hanya bila ingin menggantinya.'
-                                                     : 'PDF, maksimal 2MB. Surat pengantar atas nama Anda.'" />
-
-                                    {{-- Perbaikan: "hidden" tidak lagi bentrok dengan "inline-flex" --}}
-                                    <a id="lihatSuratKetua" target="_blank" rel="noopener"
-                                       href="{{ $hasSuratPengantar ? asset('storage/' . $pendaftaran->surat_pengantar) : '#' }}"
-                                       class="{{ $hasSuratPengantar ? '' : 'hidden' }} mt-2 text-xs font-semibold text-blue-600 hover:underline dark:text-cyan-400 [&:not(.hidden)]:inline-flex">
-                                        Lihat surat yang sudah diunggah
-                                    </a>
-                                </div>
                             </div>
 
-                            {{-- ANGGOTA KELOMPOK (hanya tampil jika berkelompok) --}}
-                            <div id="blokAnggota" class="hidden space-y-3 pt-5 border-t border-slate-200 dark:border-slate-700">
+                            {{-- ANGGOTA KELOMPOK --}}
+                            <div id="blokAnggota" data-hanya="kelompok"
+                                 class="{{ $hKel }} space-y-3 pt-5 border-t border-slate-200 dark:border-slate-700">
+
                                 <div class="flex items-center justify-between gap-3">
-                                    <p class="text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                        Anggota Kelompok <span id="jumlahAnggota"></span>
-                                    </p>
+                                    <div>
+                                        <h3 class="text-[15px] font-bold text-slate-800 dark:text-slate-100">
+                                            Anggota kelompok <span id="jumlahAnggota" class="font-semibold text-slate-500 dark:text-slate-400"></span>
+                                        </h3>
+                                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Isi data diri tiap anggota.</p>
+                                    </div>
+
                                     <button type="button" id="btnTambahAnggota" onclick="bukaEditor()"
-                                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition
+                                            class="shrink-0 px-3.5 py-2 rounded-lg text-xs font-bold transition
                                                    bg-indigo-50 text-indigo-700 hover:bg-indigo-100
                                                    dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20
                                                    disabled:opacity-50 disabled:cursor-not-allowed">
@@ -416,36 +389,34 @@
                                 </div>
 
                                 <ul id="daftarAnggota" class="space-y-2"></ul>
-                                <div id="hiddenAnggota"></div>
-                                <div id="berkasAnggota" class="hidden"></div>
 
-                                {{-- Editor (dipakai untuk tambah & edit). Input sengaja di luar form (atribut form tidak valid)
+                                <p id="catatanSurat" class="hidden text-xs text-slate-500 dark:text-slate-400">
+                                    Setelah menambah anggota, lengkapi nomor dan file surat pengantar tiap anggota di langkah 4.
+                                </p>
+
+                                <div id="hiddenAnggota"></div>
+
+                                {{-- Editor (tambah & edit). Input sengaja di luar form (atribut form tidak valid)
                                      supaya tidak ikut terkirim; yang terkirim hanya hidden input anggota[i][kolom]. --}}
                                 <div id="editorAnggota" class="hidden rounded-xl border border-slate-200 dark:border-slate-600 p-4 sm:p-5 space-y-4">
                                     <h4 id="judulEditor" class="text-sm font-bold text-slate-800 dark:text-slate-100"></h4>
 
                                     <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
                                         @foreach ([
-                                            'nama_lengkap'          => 'Nama Lengkap',
-                                            'nim_nisn'              => 'NIM / NISN',
-                                            'instansi'              => 'Asal Instansi / Universitas',
-                                            'jurusan'               => 'Jurusan / Program Studi',
-                                            'no_hp'                 => 'No. WhatsApp / HP Aktif',
-                                            'nomor_surat_pengantar' => 'Nomor Surat Pengantar',
+                                            'nama_lengkap' => 'Nama Lengkap',
+                                            'nim_nisn'     => 'NIM / NISN',
+                                            'instansi'     => 'Asal Instansi / Universitas',
+                                            'jurusan'      => 'Jurusan / Program Studi',
+                                            'no_hp'        => 'No. WhatsApp / HP Aktif',
                                         ] as $kolom => $label)
                                             <x-form.input :name="'ang_' . $kolom" :label="$label" required form="editorAnggota"
-                                                          :inputmode="$kolom === 'no_hp' ? 'numeric' : null"
-                                                          :placeholder="$kolom === 'nomor_surat_pengantar' ? 'Contoh: B/20069/UN38.I.1/TU.00/2026' : null" />
+                                                          :inputmode="$kolom === 'no_hp' ? 'numeric' : null" />
                                         @endforeach
-
-                                        <div>
-                                            <x-form.file name="ang_surat_pengantar" label="Surat Pengantar Anggota" required accept=".pdf" form="editorAnggota" compact
-                                                         hint="PDF, maksimal 2MB. Tanggal, pengirim, dan kota surat mengikuti data surat ketua di bagian 4." />
-                                            <p id="infoSuratEditor" class="hidden mt-2 text-xs text-slate-500 dark:text-slate-400"></p>
-                                        </div>
                                     </div>
 
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Kategori anggota mengikuti ketua.</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                                        Kategori anggota mengikuti ketua. Nomor dan file surat pengantar anggota ini diisi di langkah 4.
+                                    </p>
                                     <p id="errorEditor" class="hidden text-xs font-medium text-rose-600 dark:text-rose-400"></p>
 
                                     <div class="flex justify-end gap-2">
@@ -496,9 +467,9 @@
                         </div>
                     </div>
 
-                    {{-- SECTION 3: PERIODE --}}
+                    {{-- ============ LANGKAH 3: PERIODE ============ --}}
                     <div class="form-section">
-                        <x-step-heading number="3" variant="blue">
+                        <x-step-heading number="3">
                             Periode Pelaksanaan Magang
                         </x-step-heading>
 
@@ -524,44 +495,116 @@
                         </div>
                     </div>
 
-                    {{-- SECTION 4: SURAT PENGANTAR & PROPOSAL --}}
+                    {{-- ============ LANGKAH 4: SURAT PENGANTAR & BERKAS ============ --}}
                     <div class="form-section">
-                        <x-step-heading number="4" variant="blue">
-                            Data Surat Pengantar &amp; Proposal
+                        <x-step-heading number="4">
+                            Surat Pengantar &amp; Berkas
                             <x-slot name="desc">
-                                Isi sesuai surat pengantar dari kampus/sekolah. Pada pendaftaran berkelompok, data ini dipakai bersama oleh seluruh anggota.
-                                Format file wajib <strong class="text-slate-700 dark:text-slate-200">PDF</strong>, maksimal
+                                Surat pengantar dari kampus/sekolah wajib diunggah. Format file
+                                <strong class="text-slate-700 dark:text-slate-200">PDF</strong>, maksimal
                                 <strong class="text-slate-700 dark:text-slate-200">2MB</strong> per file.
                             </x-slot>
                         </x-step-heading>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
-                            <x-form.input type="date" name="tanggal_surat_pengantar" id="tanggal_surat_pengantar"
-                                          label="Tanggal Surat Pengantar" required max="{{ date('Y-m-d') }}"
-                                          :value="old('tanggal_surat_pengantar', $tglPengantarVal)" />
+                        <div class="space-y-8">
 
-                            <x-form.input name="kota_tujuan" label="Kota Kampus / Sekolah" required placeholder="Contoh: Surabaya"
-                                          :value="old('kota_tujuan', $pendaftaran?->kota_tujuan)" />
-
-                            <div class="md:col-span-2">
-                                <x-form.input name="jabatan_penerima" label="Pengirim Surat" required
-                                              placeholder="Contoh: Direktur Pendidikan dan Transformasi Pendidikan"
-                                              hint="Jabatan pejabat kampus/sekolah yang menandatangani surat pengantar; surat balasan ditujukan kepadanya."
-                                              :value="old('jabatan_penerima', $pendaftaran?->jabatan_penerima)" />
-                            </div>
-
+                            {{-- A. DATA SURAT (sama untuk semua peserta) --}}
                             <div>
-                                <x-form.file name="proposal" label="Proposal Magang" accept=".pdf" compact
-                                             :hint="$isEdit && filled($pendaftaran->proposal)
-                                                 ? 'File saat ini: ' . basename($pendaftaran->proposal)
-                                                 : 'PDF, maksimal 2MB.'" />
-                                <x-form.file name="cv" label="CV (Curriculum Vitae)" accept=".pdf"
-                                            :hint="$isEdit && filled($pendaftaran->cv) ? 'File saat ini: ' . basename($pendaftaran->cv) : 'Opsional. PDF, maksimal 2MB.'" />
+                                <x-form.subjudul judul="Data surat pengantar">
+                                    Sama untuk seluruh peserta. Isi sesuai yang tertera pada surat.
+                                </x-form.subjudul>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
+                                    <x-form.input type="date" name="tanggal_surat_pengantar" id="tanggal_surat_pengantar"
+                                                  label="Tanggal Surat Pengantar" required max="{{ date('Y-m-d') }}"
+                                                  :value="old('tanggal_surat_pengantar', $tglPengantarVal)" />
+
+                                    <x-form.input name="kota_tujuan" label="Kota Kampus / Sekolah" required placeholder="Contoh: Surabaya"
+                                                  :value="old('kota_tujuan', $pendaftaran?->kota_tujuan)" />
+
+                                    <div class="md:col-span-2">
+                                        <x-form.input name="jabatan_penerima" label="Pengirim Surat" required
+                                                      placeholder="Contoh: Direktur Pendidikan dan Transformasi Pendidikan"
+                                                      hint="Jabatan pejabat kampus/sekolah yang menandatangani surat pengantar; surat balasan ditujukan kepadanya."
+                                                      :value="old('jabatan_penerima', $pendaftaran?->jabatan_penerima)" />
+                                    </div>
+                                </div>
                             </div>
+
+                            {{-- B. SURAT PENGANTAR PER PESERTA --}}
+                            <div>
+                                <x-form.subjudul judul="Surat pengantar peserta">
+                                    <span data-hanya="mandiri" class="{{ $hMan }}">Nomor dan file surat pengantar atas nama Anda.</span>
+                                    <span data-hanya="kelompok" class="{{ $hKel }}">Setiap peserta, termasuk ketua, memiliki nomor dan file surat sendiri. Anggota ditambahkan di langkah 2.</span>
+                                </x-form.subjudul>
+
+                                <div class="space-y-3">
+
+                                    {{-- Baris ketua (kelompok) / pendaftar (mandiri) --}}
+                                    <div class="rounded-xl border border-slate-200 dark:border-slate-600 p-4 sm:p-5">
+
+                                        <div data-hanya="kelompok" class="{{ $hKel }} mb-3">
+                                            <div class="flex flex-wrap items-center gap-2.5">
+                                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">1</span>
+                                                <p id="namaKetuaSurat" class="min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-slate-100"></p>
+                                                <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-200">Ketua</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
+                                            <x-form.input name="nomor_surat_pengantar" label="Nomor Surat Pengantar" required
+                                                          placeholder="Contoh: B/20069/UN38.I.1/TU.00/2026"
+                                                          hint="Nomor ini dipakai sebagai rujukan pada surat balasan."
+                                                          :value="old('nomor_surat_pengantar', $pendaftaran?->nomor_surat_pengantar)" />
+
+                                            <div>
+                                                <x-form.file name="surat_pengantar" label="File Surat Pengantar"
+                                                             :required="! $hasSuratPengantar" :tersimpan="$hasSuratPengantar" accept=".pdf"
+                                                             :hint="$hasSuratPengantar
+                                                                 ? 'File saat ini: ' . basename($pendaftaran->surat_pengantar) . '. Pilih file baru hanya untuk mengganti.'
+                                                                 : 'PDF, maksimal 2MB.'" />
+
+                                                <p id="wadahLihatKetua" class="{{ $hasSuratPengantar ? '' : 'hidden' }} mt-1.5 text-xs">
+                                                    <a id="lihatSuratKetua" target="_blank" rel="noopener"
+                                                       href="{{ $hasSuratPengantar ? asset('storage/' . $pendaftaran->surat_pengantar) : '#' }}"
+                                                       class="font-semibold text-blue-600 hover:underline dark:text-cyan-400">
+                                                        Lihat surat yang sudah diunggah
+                                                    </a>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Baris anggota (dibuat JavaScript, satu per anggota) --}}
+                                    <div id="suratAnggota" data-hanya="kelompok" class="{{ $hKel }} space-y-3"></div>
+                                </div>
+                            </div>
+
+                            {{-- C. BERKAS TAMBAHAN --}}
+                            <div>
+                                <x-form.subjudul judul="Berkas tambahan (opsional)">
+                                    Proposal dan CV membantu instansi menilai pengajuan Anda.
+                                </x-form.subjudul>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
+                                    <x-form.file name="proposal" label="Proposal Magang" accept=".pdf"
+                                                 :tersimpan="$isEdit && filled($pendaftaran->proposal)"
+                                                 :hint="$isEdit && filled($pendaftaran->proposal)
+                                                     ? 'File saat ini: ' . basename($pendaftaran->proposal)
+                                                     : 'PDF, maksimal 2MB.'" />
+
+                                    <x-form.file name="cv" label="CV (Curriculum Vitae)" accept=".pdf"
+                                                 :tersimpan="$isEdit && filled($pendaftaran->cv)"
+                                                 :hint="$isEdit && filled($pendaftaran->cv)
+                                                     ? 'File saat ini: ' . basename($pendaftaran->cv)
+                                                     : 'PDF, maksimal 2MB.'" />
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
-                    {{-- ACTION (melayang di bawah pada layar sm ke atas) --}}
+                    {{-- ACTION --}}
                     <div class="form-actions border-t border-slate-200 dark:border-slate-700">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
@@ -589,7 +632,6 @@
                             <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
 
                                 @if($isDraft)
-                                    {{-- HAPUS DRAFT --}}
                                     <button
                                         type="button"
                                         onclick="hapusDraft()"
@@ -612,7 +654,6 @@
                                 @endif
 
                                 @if($bisaSimpanDraft)
-                                    {{-- SIMPAN DRAFT --}}
                                     <button
                                         type="button"
                                         id="btnSimpanDraft"
@@ -636,7 +677,6 @@
                                     </button>
                                 @endif
 
-                                {{-- KIRIM --}}
                                 <button
                                     type="button"
                                     onclick="konfirmasiKirim()"
@@ -696,6 +736,18 @@
     const AUTOSAVE_AKTIF = @json($bisaSimpanDraft);   // revisi tidak boleh membuat draft baru
     let hasSuratPengantar = @json($hasSuratPengantar);
     const KUNCI_BACKUP   = @json($kunciBackup);
+    const BERKAS_KETUA   = ['surat_pengantar', 'proposal', 'cv'];   // berkas milik ketua / pendaftar mandiri
+
+    // Kelas untuk elemen yang dibuat JavaScript (sama dengan komponen x-form.input dan x-form.file).
+    const KELAS_LABEL = 'block text-[13px] font-semibold text-slate-600 dark:text-slate-300 mb-1.5';
+    const KELAS_INPUT = 'w-full h-11 px-4 rounded-xl border text-[15px] font-medium outline-none transition-colors duration-200 '
+        + 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900 text-slate-900 dark:text-slate-100 '
+        + 'placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 '
+        + 'focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:ring-cyan-500/20 dark:focus:border-cyan-500 shadow-sm dark:shadow-none';
+    const KELAS_FILE  = 'w-full h-11 cursor-pointer rounded-xl border border-slate-300 bg-white p-1.5 text-sm text-slate-600 shadow-sm '
+        + 'dark:border-slate-600 dark:bg-slate-900 dark:text-slate-300 dark:shadow-none '
+        + 'file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-blue-700 '
+        + 'hover:file:bg-blue-100 dark:file:bg-blue-500/15 dark:file:text-cyan-300 dark:hover:file:bg-blue-500/25';
 
     // ==========================================
     // BIDANG INSTANSI
@@ -718,7 +770,6 @@
 
             if (!data.length) return isi('Tidak ada bidang tersedia');
 
-            // Placeholder tetap terpilih; bidang baru dipilih hanya jika ada nilai tersimpan.
             isi('-- Pilih Bidang / Divisi Tujuan --');
             data.forEach(b => select.add(
                 new Option(b.nama_bidang, b.id, false, terpilih !== null && String(b.id) === String(terpilih))
@@ -740,7 +791,8 @@
     // ==========================================
     // ANGGOTA KELOMPOK
     // ==========================================
-    const KOLOM_ANGGOTA = ['nama_lengkap', 'nim_nisn', 'instansi', 'jurusan', 'no_hp', 'nomor_surat_pengantar'];
+    // Modal anggota hanya data diri. Nomor dan file surat diisi pada baris di langkah 4.
+    const KOLOM_ANGGOTA = ['nama_lengkap', 'nim_nisn', 'instansi', 'jurusan', 'no_hp'];
     const LABEL_ANGGOTA = {
         nama_lengkap: 'Nama Lengkap', nim_nisn: 'NIM / NISN', instansi: 'Asal Instansi',
         jurusan: 'Jurusan / Program Studi', no_hp: 'No. WhatsApp / HP', nomor_surat_pengantar: 'Nomor Surat Pengantar',
@@ -754,20 +806,36 @@
     const $id = id => document.getElementById(id);
 
     const buatUid     = () => (crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)).slice(0, 36);
-    const normalisasi = a => { a.uid ??= a.id ? 'id' + a.id : buatUid(); a.surat ??= null; return a; };
+    const normalisasi = a => { a.uid ??= a.id ? 'id' + a.id : buatUid(); a.surat ??= null; a.nomor_surat_pengantar ??= ''; return a; };
 
     let anggota = @json($anggotaAwal).map(normalisasi);
-    const berkasAnggota = new Map();   // uid -> <input type="file"> berisi PDF yang dipilih tetapi belum terunggah
+    const berkasAnggota  = new Map();   // uid -> <input type="file"> (satu per anggota, menetap selama anggotanya ada)
+    const menungguUnggah = new Set();   // uid yang filenya sudah dipilih tetapi belum tersimpan di server
     let editIndex = null;
 
-    const suratAda = a => Boolean(a.surat) || berkasAnggota.has(a.uid);
+    const suratAda     = a => Boolean(a.surat) || menungguUnggah.has(a.uid);
+    const suratLengkap = a => Boolean((a.nomor_surat_pengantar ?? '').trim()) && suratAda(a);
 
     /** URL untuk membuka surat: pratinjau file yang baru dipilih, atau PDF yang sudah tersimpan. */
     function urlSurat(a) {
-        const berkas = berkasAnggota.get(a.uid)?.files[0];
+        const berkas = menungguUnggah.has(a.uid) ? berkasAnggota.get(a.uid)?.files[0] : null;
         return berkas ? URL.createObjectURL(berkas) : a.surat;
     }
 
+    function inputBerkas(uid) {
+        if (!berkasAnggota.has(uid)) {
+            const el = document.createElement('input');
+            el.type = 'file';
+            el.accept = '.pdf';
+            el.className = KELAS_FILE;
+            el.dataset.uid = uid;
+            berkasAnggota.set(uid, el);
+        }
+
+        return berkasAnggota.get(uid);
+    }
+
+    /** Daftar anggota di langkah 2 + field tersembunyi (data diri, uid, id). */
     function renderAnggota() {
         const kelompok = tipeDipilih() === 'kelompok';
 
@@ -778,13 +846,8 @@
                                  bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">${i + 1}</span>
                     <div class="min-w-0 flex-1">
                         <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 break-words">${esc(a.nama_lengkap)}</p>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 break-words">${esc(a.nim_nisn)} · Surat No. ${esc(a.nomor_surat_pengantar)}</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 break-words">${esc(a.nim_nisn)} · ${esc(a.jurusan)}</p>
                     </div>
-                    <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${suratAda(a)
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
-                        : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'}">
-                        ${suratAda(a) ? 'Surat terlampir' : 'Belum ada surat'}
-                    </span>
                     <details class="relative">
                         <summary aria-label="Menu anggota"
                                  class="list-none cursor-pointer px-2 py-1 rounded-lg text-lg leading-none
@@ -803,6 +866,8 @@
                     Belum ada anggota. Klik <strong>+ Tambah Anggota</strong> untuk menambahkan.
                 </li>`;
 
+        $id('catatanSurat').classList.toggle('hidden', !anggota.length);
+
         // Field tersembunyi hanya dikirim bila berkelompok; data tetap di memori jika user kembali memilih "Berkelompok".
         $id('hiddenAnggota').innerHTML = kelompok
             ? anggota.map((a, i) => [
@@ -812,46 +877,108 @@
               ].map(([k, v]) => `<input type="hidden" name="anggota[${i}][${k}]" value="${esc(v)}">`).join('')).join('')
             : '';
 
-        // Kolom berkas: nama mengikuti urutan terbaru; kolom milik anggota yang sudah dihapus dibuang.
-        const kontainer = $id('berkasAnggota');
-        const aktif = new Set(anggota.map(a => a.uid));
-
-        [...berkasAnggota].forEach(([uid, el]) => {
-            if (!aktif.has(uid)) { el.remove(); berkasAnggota.delete(uid); }
-        });
-
-        anggota.forEach((a, i) => {
-            const el = berkasAnggota.get(a.uid);
-            if (!el) return;
-
-            el.name = `anggota[${i}][surat_pengantar]`;
-            el.disabled = !kelompok;   // mode mandiri: tidak ikut terkirim
-            if (el.parentElement !== kontainer) kontainer.append(el);
-        });
-
         $id('jumlahAnggota').textContent = `(${anggota.length}/${MAKS_ANGGOTA})`;
         $id('btnTambahAnggota').disabled = anggota.length >= MAKS_ANGGOTA;
     }
 
-    function terapkanTipe() {
-        const kelompok = tipeDipilih() === 'kelompok';
+    /** Satu baris surat pengantar anggota di langkah 4 (nomor surat + file). */
+    function barisSurat(a, i) {
+        const baris = document.createElement('div');
+        baris.dataset.barisSurat = '';
+        baris.dataset.uid = a.uid;
+        baris.className = 'rounded-xl border border-slate-200 dark:border-slate-600 p-4 sm:p-5';
+        baris.innerHTML = `
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">${i + 2}</span>
+                    <p class="min-w-0 truncate text-sm font-semibold text-slate-800 dark:text-slate-100">${esc(a.nama_lengkap)}</p>
+                    <span class="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-200">Anggota</span>
+                </div>
+                <span data-chip class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"></span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 form-grid items-start">
+                <div>
+                    <label for="nomor-${esc(a.uid)}" class="${KELAS_LABEL}">Nomor Surat Pengantar <span class="text-rose-500">*</span></label>
+                    <input type="text" id="nomor-${esc(a.uid)}" data-nomor autocomplete="off"
+                           name="anggota[${i}][nomor_surat_pengantar]" value="${esc(a.nomor_surat_pengantar)}"
+                           placeholder="Contoh: B/20069/UN38.I.1/TU.00/2026" class="${KELAS_INPUT}">
+                </div>
+                <div data-slot-berkas>
+                    <label for="surat-${esc(a.uid)}" class="${KELAS_LABEL}">File Surat Pengantar <span class="text-rose-500">*</span></label>
+                    <p data-info class="mt-2 text-xs leading-relaxed"></p>
+                </div>
+            </div>`;
 
-        $id('blokAnggota').classList.toggle('hidden', !kelompok);
-        $id('labelKetua').classList.toggle('hidden', !kelompok);
-        $id('petunjukKelompok').classList.toggle('hidden', !kelompok);
-
-        if (!kelompok) tutupEditor();
-        renderAnggota();
+        return baris;
     }
 
-    function infoSuratEditor(a) {
-        const info = $id('infoSuratEditor');
-        const url  = a ? urlSurat(a) : null;
+    /** Menggambar ulang baris surat anggota (hanya saat daftar anggota berubah). */
+    function renderSuratAnggota() {
+        const kelompok  = tipeDipilih() === 'kelompok';
+        const kontainer = $id('suratAnggota');
+        const aktif     = new Set(anggota.map(a => a.uid));
 
-        info.innerHTML = url
-            ? `File saat ini: <a href="${esc(url)}" target="_blank" rel="noopener" class="font-semibold text-blue-600 hover:underline dark:text-cyan-400">Lihat surat</a>. Pilih file baru hanya bila ingin menggantinya.`
+        // Kolom berkas milik anggota yang sudah dihapus dibuang.
+        [...berkasAnggota].forEach(([uid, el]) => {
+            if (!aktif.has(uid)) { el.remove(); berkasAnggota.delete(uid); menungguUnggah.delete(uid); }
+        });
+
+        kontainer.replaceChildren(...anggota.map((a, i) => {
+            const baris = barisSurat(a, i);
+            const berkas = inputBerkas(a.uid);
+
+            berkas.name = `anggota[${i}][surat_pengantar]`;
+            berkas.id = `surat-${a.uid}`;
+            berkas.disabled = !kelompok;   // mode mandiri: tidak ikut terkirim
+
+            const slot = baris.querySelector('[data-slot-berkas]');
+            slot.insertBefore(berkas, slot.querySelector('[data-info]'));
+
+            baris.querySelector('[data-nomor]').disabled = !kelompok;
+
+            return baris;
+        }));
+
+        anggota.forEach(a => perbaruiInfoSurat(a.uid));
+    }
+
+    /** Memperbarui keterangan dan penanda sebuah baris surat tanpa menggambar ulang (fokus ketikan aman). */
+    function perbaruiInfoSurat(uid, galat = null) {
+        const a     = anggota.find(x => x.uid === uid);
+        const baris = [...document.querySelectorAll('#suratAnggota [data-uid]')].find(b => b.dataset.uid === uid);
+        if (!a || !baris) return;
+
+        const lengkap = suratLengkap(a);
+        const url     = urlSurat(a);
+        const tautan  = teks => url
+            ? ` <a href="${esc(url)}" target="_blank" rel="noopener" class="font-semibold text-blue-600 hover:underline dark:text-cyan-400">${teks}</a>`
             : '';
-        info.classList.toggle('hidden', !url);
+
+        const chip = baris.querySelector('[data-chip]');
+        chip.textContent = lengkap ? 'Lengkap' : 'Belum lengkap';
+        chip.className = 'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ' + (lengkap
+            ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+            : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300');
+
+        baris.querySelector('[data-info]').innerHTML = galat
+            ? `<span class="font-medium text-rose-600 dark:text-rose-400">${esc(galat)}</span>`
+            : menungguUnggah.has(uid)
+                ? `<span class="text-amber-700 dark:text-amber-300">File dipilih, akan disimpan otomatis.</span>${tautan('Pratinjau')}`
+                : a.surat
+                    ? `<span class="text-emerald-700 dark:text-emerald-300">Surat tersimpan.</span>${tautan('Lihat surat')} <span class="text-slate-500 dark:text-slate-400">Pilih file baru hanya untuk mengganti.</span>`
+                    : '<span class="text-slate-500 dark:text-slate-400">PDF, maksimal 2MB.</span>';
+    }
+
+    const renderSemua = () => { renderAnggota(); renderSuratAnggota(); };
+
+    function terapkanTipe() {
+        const tipe = tipeDipilih();
+
+        // Elemen bertanda data-hanya hanya tampil untuk jenis pendaftaran yang sesuai.
+        document.querySelectorAll('[data-hanya]').forEach(el => el.classList.toggle('hidden', el.dataset.hanya !== tipe));
+
+        if (tipe !== 'kelompok') tutupEditor();
+        renderSemua();
     }
 
     function tampilkanErrorEditor(pesan) {
@@ -864,8 +991,6 @@
         const a = i === null ? { instansi: fieldEl('instansi')?.value ?? '' } : anggota[i];
 
         KOLOM_ANGGOTA.forEach(k => { ed(k).value = a[k] ?? ''; });
-        ed('surat_pengantar').value = '';
-        infoSuratEditor(i === null ? null : a);
 
         $id('judulEditor').textContent = i === null ? 'Tambah Anggota' : `Edit Anggota ${i + 1}`;
         $id('errorEditor').classList.add('hidden');
@@ -884,16 +1009,6 @@
             if (pesan) return pesan;
         }
 
-        const lama   = editIndex === null ? null : anggota[editIndex];
-        const berkas = ed('surat_pengantar').files[0];
-
-        if (!berkas && !(lama && suratAda(lama))) return 'Surat pengantar anggota wajib diunggah (PDF).';
-
-        if (berkas) {
-            const pesan = validateFile(ed('surat_pengantar'), false);
-            if (pesan) return pesan;
-        }
-
         const nimLain = [fieldEl('nim_nisn')?.value.trim(), ...anggota.filter((_, j) => j !== editIndex).map(x => x.nim_nisn)];
         return nimLain.includes(a.nim_nisn) ? 'NIM / NISN sudah dipakai ketua atau anggota lain.' : null;
     }
@@ -904,19 +1019,8 @@
 
         if (pesan) return tampilkanErrorEditor(pesan);
 
-        const item = normalisasi({ ...(editIndex === null ? {} : anggota[editIndex]), ...a });   // uid, id, surat dipertahankan
-
-        // PDF yang dipilih: kolomnya dipindah ke penampung tersembunyi, editor mendapat kolom kosong yang baru.
-        const pilihan = ed('surat_pengantar');
-        if (pilihan.files.length) {
-            const pengganti = pilihan.cloneNode();
-            pilihan.replaceWith(pengganti);
-            ['id', 'form', 'required'].forEach(n => pilihan.removeAttribute(n));
-            pilihan.classList.add('hidden');
-
-            berkasAnggota.get(item.uid)?.remove();
-            berkasAnggota.set(item.uid, pilihan);
-        }
+        // uid, id, nomor surat, dan surat yang sudah ada dipertahankan saat mengedit.
+        const item = normalisasi({ ...(editIndex === null ? {} : anggota[editIndex]), ...a });
 
         editIndex === null ? anggota.push(item) : (anggota[editIndex] = item);
         tutupEditor();
@@ -954,7 +1058,7 @@
 
     function perubahanAnggota() {
         simpanBackup();
-        renderAnggota();
+        renderSemua();
         if (AUTOSAVE_AKTIF) scheduleAutoSave();   // hidden input tidak memicu event, jadi dipanggil manual
     }
 
@@ -962,6 +1066,13 @@
         ed('no_hp').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
         document.querySelectorAll('input[name="tipe"]').forEach(r => r.addEventListener('change', terapkanTipe));
 
+        // Nama ketua pada baris surat mengikuti isian nama lengkap.
+        const namaKetua = fieldEl('nama_lengkap');
+        const salinNama = () => { $id('namaKetuaSurat').textContent = namaKetua.value.trim() || 'Ketua kelompok'; };
+        namaKetua.addEventListener('input', salinNama);
+        salinNama();
+
+        // Menu anggota (edit / lihat / hapus)
         const aksi = { edit: bukaEditor, lihat: lihatAnggota, hapus: hapusAnggota };
         $id('daftarAnggota').addEventListener('click', e => {
             const tombol = e.target.closest('[data-aksi]');
@@ -977,19 +1088,58 @@
             });
         });
 
-        const editor = $id('editorAnggota');
-
         // Enter di editor = Simpan Anggota (bukan submit form).
-        editor.addEventListener('keydown', e => {
+        $id('editorAnggota').addEventListener('keydown', e => {
             if (e.key === 'Enter') { e.preventDefault(); simpanAnggota(); }
         });
 
-        // PDF langsung dicek formatnya dan ukurannya saat dipilih.
-        editor.addEventListener('change', e => {
-            if (e.target.name !== 'ang_surat_pengantar' || !e.target.files[0]) return;
+        // Baris surat anggota (langkah 4): nomor surat dan file.
+        const wadah = $id('suratAnggota');
 
-            const pesan = validateFile(e.target, false);
-            if (pesan) { tampilkanErrorEditor(pesan); e.target.value = ''; }
+        wadah.addEventListener('input', e => {
+            if (!e.target.matches('[data-nomor]')) return;
+
+            const uid = e.target.closest('[data-uid]').dataset.uid;
+            const a   = anggota.find(x => x.uid === uid);
+            if (!a) return;
+
+            a.nomor_surat_pengantar = e.target.value;
+            perbaruiInfoSurat(uid);
+            if (AUTOSAVE_AKTIF) scheduleAutoSave();
+        });
+
+        wadah.addEventListener('focusout', e => {
+            if (!AUTOSAVE_AKTIF || !e.target.matches('[data-nomor]')) return;
+            clearTimeout(autoSaveTimer);
+            autoSaveDraft();   // pindah field -> simpan segera (hanya bila ada perubahan)
+        });
+
+        wadah.addEventListener('change', e => {
+            const el = e.target;
+            if (el.type !== 'file') return;
+
+            const a = anggota.find(x => x.uid === el.dataset.uid);
+            if (!a) return;
+
+            const berkas = el.files[0];
+            const pesan  = berkas ? validateFile(el, false) : null;
+
+            if (pesan) {
+                el.value = '';
+                menungguUnggah.delete(a.uid);
+                perbaruiInfoSurat(a.uid, pesan);
+                return;
+            }
+
+            berkas ? menungguUnggah.add(a.uid) : menungguUnggah.delete(a.uid);
+            perbaruiInfoSurat(a.uid);
+            simpanBackup();
+
+            if (AUTOSAVE_AKTIF && berkas) {
+                adaPerubahan = true;
+                clearTimeout(autoSaveTimer);
+                autoSaveDraft();
+            }
         });
 
         terapkanTipe();
@@ -1087,7 +1237,7 @@
         tanggal_surat_pengantar: 'Tanggal Surat Pengantar',
         jabatan_penerima: 'Pengirim Surat',
         kota_tujuan: 'Kota Kampus / Sekolah',
-        surat_pengantar: 'Surat Pengantar',
+        surat_pengantar: 'File Surat Pengantar',
         proposal: 'Proposal Magang',
         cv: 'CV',
     };
@@ -1145,14 +1295,14 @@
             v ? null : 'Tanggal surat pengantar wajib diisi.',
 
         jabatan_penerima: v =>
-            v.trim() ? null : 'Jabatan penerima surat wajib diisi.',
+            v.trim() ? null : 'Pengirim surat wajib diisi.',
 
         kota_tujuan: v =>
             v.trim() ? null : 'Kota kampus / sekolah wajib diisi.',
     };
 
     // Surat pengantar wajib selama belum pernah ada file (baru maupun draft tanpa surat).
-    // Proposal SELALU opsional.
+    // Proposal dan CV SELALU opsional.
     function isSuratPengantarRequired() {
         return !hasSuratPengantar;
     }
@@ -1295,14 +1445,20 @@
 
         if (tipeDipilih() === 'kelompok') {
             const editorTerbuka = !document.getElementById('editorAnggota').classList.contains('hidden');
-            const tanpaSurat = anggota.filter(a => !suratAda(a)).map(a => a.nama_lengkap);
+            const belumLengkap  = anggota.filter(a => !suratLengkap(a));
+
+            // Tandai baris surat anggota yang belum lengkap (hanya saat Kirim).
+            document.querySelectorAll('#suratAnggota [data-uid]').forEach(baris => {
+                const a = anggota.find(x => x.uid === baris.dataset.uid);
+                baris.dataset.galat = strict && a && !suratLengkap(a) ? '1' : '0';
+            });
 
             const msg = editorTerbuka
                 ? 'Simpan atau batalkan form anggota yang sedang dibuka.'
                 : strict && !anggota.length
                     ? 'Tambahkan minimal satu anggota kelompok.'
-                    : strict && tanpaSurat.length
-                        ? 'Surat pengantar belum diunggah untuk: ' + tanpaSurat.join(', ') + '.'
+                    : strict && belumLengkap.length
+                        ? 'Lengkapi nomor dan file surat pengantar (langkah 4) untuk: ' + belumLengkap.map(a => a.nama_lengkap).join(', ') + '.'
                         : null;
 
             if (msg) errors.push({ field: 'anggota', label: 'Anggota Kelompok', message: msg });
@@ -1330,7 +1486,7 @@
             el.addEventListener('blur', () => validateField(name));
         });
 
-        ['surat_pengantar', 'proposal', 'cv'].forEach(name => {
+        BERKAS_KETUA.forEach(name => {
             const el = form.elements[name];
             if (!el) return;
             el.addEventListener('change', () => {
@@ -1350,7 +1506,7 @@
     // ==========================================
     // SIMPAN DRAFT (auto-save & manual lewat satu fungsi)
     // ==========================================
-    const berkasBerubah = new Set();   // file hanya dikirim jika baru dipilih
+    const berkasBerubah = new Set();   // berkas ketua: file hanya dikirim jika baru dipilih
     let adaPerubahan = false;
     let autoSaveTimer = null;
     let autoSaveInFlight = false;
@@ -1364,12 +1520,17 @@
         formData.delete('_method');
 
         const dikirim = [...berkasBerubah];
-        ['surat_pengantar', 'proposal', 'cv'].forEach(n => {
+        BERKAS_KETUA.forEach(n => {
             if (!berkasBerubah.has(n)) formData.delete(n);
         });
 
-        // Berkas anggota yang ikut terkirim pada permintaan ini (dibersihkan setelah tersimpan).
-        const terkirim = new Map(berkasAnggota);
+        // Berkas anggota: hanya yang baru dipilih yang dikirim; sisanya sudah tersimpan di server.
+        anggota.forEach((a, i) => {
+            if (!menungguUnggah.has(a.uid)) formData.delete(`anggota[${i}][surat_pengantar]`);
+        });
+
+        // Catatan file yang ikut terkirim, untuk memastikan tidak diganti pilihan baru saat menunggu respons.
+        const terkirim = new Map([...menungguUnggah].map(uid => [uid, berkasAnggota.get(uid)?.files[0]]));
 
         return fetch(URL_DRAFT, {
             method: 'POST',
@@ -1389,12 +1550,11 @@
             hasSuratPengantar = hasSuratPengantar || data.has_surat;
 
             if (data.surat_url) {
-                const tautan = $id('lihatSuratKetua');
-                tautan.href = data.surat_url;
-                tautan.classList.remove('hidden');
+                $id('lihatSuratKetua').href = data.surat_url;
+                $id('wadahLihatKetua').classList.remove('hidden');
             }
 
-            // Anggota: simpan id dan URL surat dari server; buang kolom berkas yang sudah tersimpan.
+            // Anggota: simpan id dan URL surat dari server.
             Object.entries(data.anggota ?? {}).forEach(([uid, info]) => {
                 const a = anggota.find(x => x.uid === uid);
                 if (!a) return;
@@ -1402,14 +1562,15 @@
                 a.id = info.id;
                 a.surat = info.surat;
 
-                const el = terkirim.get(uid);
-                if (el && berkasAnggota.get(uid) === el) {   // belum diganti pilihan yang lebih baru
-                    el.remove();
-                    berkasAnggota.delete(uid);
+                // PDF sudah di server, kecuali sudah diganti pilihan yang lebih baru saat menunggu.
+                if (terkirim.has(uid) && berkasAnggota.get(uid)?.files[0] === terkirim.get(uid)) {
+                    menungguUnggah.delete(uid);
                 }
+
+                perbaruiInfoSurat(uid);
             });
 
-            renderAnggota();
+            renderAnggota();   // memperbarui field tersembunyi (id); baris surat tidak digambar ulang
             simpanBackup();
 
             return data;
@@ -1469,7 +1630,7 @@
             });
         });
 
-        ['surat_pengantar', 'proposal', 'cv'].forEach(name => {
+        BERKAS_KETUA.forEach(name => {
             const el = form.elements[name];
             if (!el) return;
             el.addEventListener('change', () => {
@@ -1493,7 +1654,7 @@
 
         // file yang dipilih tapi belum terkirim ikut disimpan
         const form = document.getElementById('pendaftaranForm');
-        ['surat_pengantar', 'proposal', 'cv'].forEach(n => {
+        BERKAS_KETUA.forEach(n => {
             if (form.elements[n] && form.elements[n].files.length) berkasBerubah.add(n);
         });
 
@@ -1532,15 +1693,20 @@
         await autoSavePromise;
         hapusBackup();
 
-        // Perbaikan: pada mode revisi auto-save tidak aktif, jadi berkasBerubah selalu kosong
-        // dan file baru yang dipilih ikut terbuang. Sekarang file dikirim bila memang dipilih
-        // dan belum tersimpan di server.
-        ['surat_pengantar', 'proposal', 'cv'].forEach(n => {
+        // Berkas ketua: dikirim bila memang dipilih dan belum tersimpan di server.
+        // (Pada mode revisi auto-save tidak aktif, jadi berkasBerubah selalu kosong.)
+        BERKAS_KETUA.forEach(n => {
             const el = fieldEl(n);
             if (!el) return;
 
             const kirimBaru = el.files.length > 0 && (!AUTOSAVE_AKTIF || berkasBerubah.has(n));
             if (!kirimBaru) el.disabled = true;   // tidak ada file baru / sudah ada di server
+        });
+
+        // Berkas anggota: hanya yang masih menunggu unggah yang ikut dikirim.
+        anggota.forEach(a => {
+            const el = berkasAnggota.get(a.uid);
+            if (el && !menungguUnggah.has(a.uid)) el.disabled = true;
         });
 
         document.getElementById('pendaftaranForm').submit();

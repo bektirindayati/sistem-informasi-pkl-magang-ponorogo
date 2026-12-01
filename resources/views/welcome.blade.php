@@ -17,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style> body { font-family: 'Plus Jakarta Sans', sans-serif; } </style>
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
+<body class="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
 
     <x-preloader />
     <x-navbar />
@@ -54,7 +54,7 @@
 
         {{-- JUDUL --}}
         <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.12]">
-            Portal Magang Terpadu
+            Portal Magang
             <br>
             <span class="bg-gradient-to-r from-blue-600 to-cyan-600 dark:from-blue-400 dark:to-cyan-400 bg-clip-text text-transparent">
                 Kabupaten Ponorogo
@@ -149,7 +149,7 @@
 
 
 {{-- ==================== BAGIAN BAWAH HERO ==================== --}}
-<div class="bg-white dark:bg-slate-900">
+<div class="bg-white dark:bg-slate-900 flex-1">
 
     {{-- ==================== STATISTIK ==================== --}}
     <section class="py-8 sm:py-16 px-4 sm:px-6 bg-white dark:bg-slate-900">
@@ -165,12 +165,9 @@
             {{-- KARTU STATISTIK --}}
 <x-statistik-magang :stat="$statistik" />
 
-
-{{-- Ganti dua section lama di welcome.blade.php dengan isi file ini. --}}
-
 {{-- ==================== INSTANSI TUJUAN ==================== --}}
 @php
-    $batasDinas  = 6;
+    $batasDinas  = 3;
     $dinasTampil = $dinases->take($batasDinas);
     $totalDinas  = $dinases->count();
 @endphp
@@ -225,7 +222,7 @@
     $totalDok = $totalDokumentasi ?? $dokumentasis->count();
 @endphp
 
-<section id="dokumentasi" class="py-8 sm:py-16 px-4 sm:px-6 bg-white dark:bg-slate-950">
+<section id="dokumentasi" class="py-8 sm:py-16 px-4 sm:px-6 bg-slate-50 dark:bg-slate-900">
     <div class="max-w-6xl mx-auto">
 
         <x-section-heading
@@ -235,7 +232,7 @@
             Intip keseruan suasana kerja, kolaborasi proyek, dan bimbingan langsung bersama mentor profesional.
         </x-section-heading>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        <div class="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
 
             @forelse($dokumentasis as $item)
                 <a href="{{ route('dokumentasi.show', $item) }}"
@@ -277,7 +274,7 @@
 </section>
 
 {{-- ==================== CTA ==================== --}}
-<div class="px-4 sm:px-6">
+<div class="w-full">
     <div class="max-w-6xl mx-auto mt-4 sm:mt-8 mb-12 sm:mb-16
                 bg-gradient-to-r from-blue-600 via-blue-700 to-cyan-700
                 dark:from-slate-900 dark:via-blue-950 dark:to-slate-900
@@ -310,7 +307,7 @@
                 <span>Mulai Ajukan Pendaftaran</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                          stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3">
+                          stroke-width="2" d="M14 5l7 7m0 0-7 7m7-7H3">
                     </path>
                 </svg>
             </a>
@@ -321,6 +318,9 @@
 
 </div>{{-- /bg-white --}}
 
-<x-footer />
+<div class="mt-auto">
+    <x-footer />
+</div>
+
 </body>
 </html>

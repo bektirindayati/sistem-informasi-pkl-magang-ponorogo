@@ -1,3 +1,4 @@
+{{-- resources/views/components/admin/sidebar-nav.blade.php --}}
 @php
     $menu = [
         ['lihat-dashboard', 'admin.dashboard', 'dashboard', 'Dashboard'],
@@ -17,10 +18,11 @@
     ];
 
     $pengaturan = [
-    ['kelola-template-surat', 'admin.template.index', 'template', 'Template Surat'],
-];
+        ['kelola-template-surat', 'admin.template.index', 'template', 'Template Surat'],
+    ];
 
-    $judul = 'mb-2 px-3 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 dark:text-slate-500';
+    // Judul kelompok menu: ukuran = adm-label (text-xs), agar sama dengan label di seluruh panel.
+    $judul = 'mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
 @endphp
 
 {{-- NAVIGASI SIDEBAR --}}
@@ -35,92 +37,68 @@
     <div class="space-y-1">
         @foreach ($menu as [$izin, $rute, $ikon, $nama])
             @can($izin)
-                <x-admin.nav-link :route="$rute" :icon="$ikon">
-                    {{ $nama }}
-                </x-admin.nav-link>
+                <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
             @endcan
         @endforeach
     </div>
 
     {{-- DATA MASTER --}}
     @canany(['kelola-dinas', 'kelola-instansi'])
-        <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
-
+        <div class="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
             <p class="{{ $judul }}">Data Master</p>
 
             <div class="space-y-1">
                 @foreach ($dataMaster as [$izin, $rute, $ikon, $nama])
                     @can($izin)
-                        <x-admin.nav-link :route="$rute" :icon="$ikon">
-                            {{ $nama }}
-                        </x-admin.nav-link>
+                        <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
                     @endcan
                 @endforeach
             </div>
-
         </div>
     @endcanany
 
     {{-- MANAJEMEN SISTEM --}}
-    @canany(['kelola-admin'])
-        <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
-
+    @can('kelola-admin')
+        <div class="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
             <p class="{{ $judul }}">Manajemen Sistem</p>
 
             <div class="space-y-1">
                 @foreach ($sistem as $item)
-                    @can($item[0])
-                        <x-admin.nav-link
-                            :route="$item[1]"
-                            :icon="$item[2]"
-                            :exact="$item[4] ?? false">
-                            {{ $item[3] }}
-                        </x-admin.nav-link>
-                    @endcan
+                    <x-admin.nav-link :route="$item[1]" :icon="$item[2]" :exact="$item[4] ?? false">{{ $item[3] }}</x-admin.nav-link>
                 @endforeach
             </div>
-
         </div>
-    @endcanany
-        {{-- PENGATURAN --}}
-    @can('kelola-template-surat')
-        <div class="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
+    @endcan
 
+    {{-- PENGATURAN --}}
+    @can('kelola-template-surat')
+        <div class="mt-6 border-t border-slate-200 pt-5 dark:border-slate-800">
             <p class="{{ $judul }}">Pengaturan</p>
 
             <div class="space-y-1">
                 @foreach ($pengaturan as [$izin, $rute, $ikon, $nama])
-                    @can($izin)
-                        <x-admin.nav-link :route="$rute" :icon="$ikon">
-                            {{ $nama }}
-                        </x-admin.nav-link>
-                    @endcan
+                    <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
                 @endforeach
             </div>
-
         </div>
     @endcan
 </nav>
 
 {{-- BAGIAN BAWAH SIDEBAR --}}
-<div class="shrink-0 border-t border-slate-200 dark:border-slate-800 p-3">
+<div class="shrink-0 border-t border-slate-200 p-3 dark:border-slate-800">
 
-    <form action="{{ route('logout') }}" method="POST">
+    {{-- Ukuran dan warna sama dengan menu di atas (px-3 py-2.5, text-sm font-semibold) --}}
+    <form action="{{ route('logout') }}" method="POST" class="m-0">
         @csrf
 
-        <button
-            type="submit"
-            class="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5
-                   text-left text-sm font-semibold
-                   text-slate-600 dark:text-slate-400
-                   transition-colors duration-150
-                   hover:bg-rose-50 hover:text-rose-700
-                   dark:hover:bg-rose-500/10 dark:hover:text-rose-300
-                   focus:outline-none focus:ring-2 focus:ring-rose-400/40">
+        <button type="submit"
+                class="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold
+                       text-slate-700 transition-colors duration-150
+                       hover:bg-rose-50 hover:text-rose-700
+                       dark:text-slate-200 dark:hover:bg-rose-500/10 dark:hover:text-rose-300
+                       focus:outline-none focus:ring-2 focus:ring-rose-400/40">
 
-            <x-ikon
-                name="logout"
-                class="h-5 w-5 text-slate-400 group-hover:text-rose-500 dark:text-slate-500" />
+            <x-ikon name="logout" class="h-5 w-5 text-slate-500 group-hover:text-rose-500 dark:text-slate-400" />
 
             Keluar Sistem
         </button>
@@ -130,9 +108,7 @@
     <div class="mt-3 flex items-center gap-2 px-3 pb-1">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>
 
-        <p class="text-[10px] tracking-wide text-slate-500">
-            SIMANTARA · Kabupaten Ponorogo
-        </p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">SIMANTARA · Kabupaten Ponorogo</p>
     </div>
 
 </div>

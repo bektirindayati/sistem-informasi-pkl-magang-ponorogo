@@ -14,9 +14,9 @@
 @endphp
 
 @if ($c['status'] === 'diterbitkan')
-    <div class="mt-4 px-4 py-3 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10">
+    <div class="usr-callout usr-callout-emerald">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <p class="text-sm font-semibold text-emerald-800 dark:text-emerald-300">{{ $c['judul'] }} telah diterbitkan</p>
+            <p class="text-sm font-bold text-emerald-800 dark:text-emerald-300">{{ $c['judul'] }} telah diterbitkan</p>
 
             @if (! $perOrang)
                 <div class="flex gap-2">
@@ -30,7 +30,7 @@
 
         @if ($perOrang)
             @if ($p->tipe === 'kelompok')
-                <p class="mt-0.5 text-xs text-emerald-700 dark:text-emerald-300/90">
+                <p class="mt-0.5 text-xs text-emerald-800 dark:text-emerald-300">
                     Setiap anggota memiliki sertifikat sendiri. Unduh, lalu bagikan kepada masing-masing anggota.
                 </p>
             @endif
@@ -63,16 +63,15 @@
     </div>
 
 @elseif ($c['status'] === 'diproses')
-    <div class="mt-4 px-4 py-3 rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10">
-        <p class="text-sm font-semibold text-amber-800 dark:text-amber-300">{{ $c['judul'] }} sedang diproses</p>
-        <p class="text-xs text-amber-700 dark:text-amber-300/90 mt-0.5 leading-relaxed">
+    <div class="usr-callout usr-callout-amber">
+        <p class="text-sm font-bold text-amber-800 dark:text-amber-300">{{ $c['judul'] }} sedang diproses</p>
+        <p class="mt-0.5 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
             Dinas sedang menyiapkan dan menandatangani dokumen ini. Tombol unduh muncul di sini setelah diterbitkan.
         </p>
     </div>
 
 @elseif ($jenis === 'sertifikat' && $p->status === 'diterima')
-    <p class="mt-4 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/60
-              text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+    <p class="usr-callout usr-callout-slate text-xs leading-relaxed text-slate-600 dark:text-slate-300">
         Sertifikat dan surat selesai magang tersedia setelah masa magang selesai
         @if ($p->tanggal_selesai)({{ \Carbon\Carbon::parse($p->tanggal_selesai)->translatedFormat('d M Y') }})@endif.
     </p>

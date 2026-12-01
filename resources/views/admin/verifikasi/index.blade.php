@@ -1,6 +1,6 @@
 @extends('admin.layout.app')
 
-@section('page-title', 'Verifikasi Berkas Masuk')
+@section('page-title', 'Verifikasi Berkas')
 
 @section('content')
 
@@ -23,67 +23,54 @@
         </x-alert>
     @endif
 
-    <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800
-                    shadow-sm dark:shadow-none overflow-hidden">
+    <x-admin.kartu flush class="overflow-hidden">
 
         {{-- HEADER: judul + pencarian otomatis --}}
-        <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800
-                    flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="adm-card-head lg:items-center">
             <div>
                 <div class="flex items-center gap-3">
-                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Daftar Pengajuan Magang</h2>
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-200
-                                 text-xs font-bold whitespace-nowrap">{{ $jumlah }} pengajuan</span>
+                    <h2 class="adm-title">Daftar Pengajuan Magang</h2>
+                    <span class="adm-badge adm-badge-slate">{{ $jumlah }} pengajuan</span>
                 </div>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Ubah status langsung melalui pilihan status pada tabel.
-                </p>
+                <p class="adm-desc">Ubah status langsung melalui pilihan status pada tabel.</p>
             </div>
 
-            <form method="GET" id="formCari" class="flex items-center gap-2 lg:w-[460px]">
-                <div class="relative flex-1">
-                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+            <form method="GET" id="formCari" class="flex w-full items-center gap-2 lg:w-[420px]">
+                <div class="relative min-w-0 flex-1">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
                          fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
                     </svg>
                     <input type="search" name="search" id="inputCari" value="{{ request('search') }}" autocomplete="off"
-                           placeholder="Ketik nama atau NIM, termasuk anggota kelompok..."
-                           class="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-700
-                                  bg-white dark:bg-slate-950/60 text-sm text-slate-700 dark:text-slate-100
-                                  placeholder:text-slate-400 dark:placeholder:text-slate-500
-                                  focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:focus:ring-cyan-500/20">
+                           placeholder="Cari nama atau NIM, termasuk anggota kelompok..."
+                           class="adm-input pl-9">
                 </div>
 
                 @if (request('search'))
-                    <a href="{{ route('admin.verifikasi.index') }}"
-                       class="h-10 inline-flex items-center px-2 text-sm font-bold transition
-                              text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">
-                        Reset
-                    </a>
+                    <a href="{{ route('admin.verifikasi.index') }}" class="adm-btn adm-btn-netral">Reset</a>
                 @endif
             </form>
         </div>
 
         {{-- TABEL --}}
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[760px]">
+            <table class="adm-table min-w-[760px]">
                 <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800
-                               text-slate-600 dark:text-slate-400 font-bold text-xs uppercase tracking-wider">
-                        <th class="py-3 px-6">Nama Pendaftar</th>
-                        <th class="py-3 px-6">Instansi Tujuan &amp; Periode</th>
-                        <th class="py-3 px-6 w-52">Status Verifikasi</th>
-                        <th class="py-3 px-6 text-right">Detail</th>
+                    <tr>
+                        <th>Nama Pendaftar</th>
+                        <th>Instansi Tujuan &amp; Periode</th>
+                        <th class="w-56">Status Verifikasi</th>
+                        <th class="text-right">Aksi</th>
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-sm text-slate-600 dark:text-slate-300">
+                <tbody>
                     @forelse ($pendaftars ?? [] as $item)
-                        <tr class="align-top hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition">
+                        <tr class="align-top">
 
-                            <td class="py-4 px-6">
+                            <td>
                                 <a href="{{ route('admin.pendaftar.show', $item->id) }}"
-                                   class="font-semibold text-slate-900 dark:text-slate-100 hover:text-cyan-600 dark:hover:text-cyan-400 transition">
+                                   class="adm-strong transition hover:text-cyan-600 dark:hover:text-cyan-400">
                                     {{ $item->nama_lengkap }}
                                 </a>
 
@@ -91,20 +78,16 @@
                                     <div class="mt-1"><x-admin.badge-kelompok :pendaftaran="$item" /></div>
                                 @endif
 
-                                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                                    {{ $item->kategori ?? '-' }} • {{ $item->instansi ?? '-' }}
-                                </p>
+                                <p class="adm-sub mt-1">{{ $item->kategori ?? '-' }} • {{ $item->instansi ?? '-' }}</p>
                             </td>
 
-                            <td class="py-4 px-6">
-                                <p class="text-slate-700 dark:text-slate-200">{{ $item->dinas_tujuan ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ $item->divisi ?? '-' }}</p>
-                                <p class="mt-1 text-xs text-slate-400 dark:text-slate-500 whitespace-nowrap">
-                                    {{ $tgl($item->tanggal_mulai) }} &ndash; {{ $tgl($item->tanggal_selesai) }}
-                                </p>
+                            <td>
+                                <p class="text-slate-700 dark:text-slate-200">{{ $item->dinas?->nama_dinas ?? $item->dinas_tujuan ?? '-' }}</p>
+                                <p class="adm-sub">{{ $item->bidang?->nama_bidang ?? $item->divisi ?? '-' }}</p>
+                                <p class="adm-sub mt-1 whitespace-nowrap">{{ $tgl($item->tanggal_mulai) }} – {{ $tgl($item->tanggal_selesai) }}</p>
                             </td>
 
-                            <td class="py-4 px-6">
+                            <td>
                                 <x-admin.status-select
                                     :status="$item->status"
                                     :action="route('admin.verifikasi.update', $item->id)"
@@ -114,18 +97,15 @@
                                 />
                             </td>
 
-                            <td class="py-4 px-6 text-right">
-                                <a href="{{ route('admin.pendaftar.show', $item->id) }}"
-                                   class="inline-flex h-8 items-center px-3 rounded-lg text-xs font-bold whitespace-nowrap transition
-                                          bg-slate-100 hover:bg-slate-200 text-slate-700
-                                          dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200">
-                                    Detail Verifikasi
-                                </a>
+                            <td>
+                                <div class="flex justify-end">
+                                    <a href="{{ route('admin.pendaftar.show', $item->id) }}" class="adm-btn adm-btn-sm adm-btn-netral">Detail</a>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="py-14 px-6 text-center text-slate-400 dark:text-slate-500 font-semibold">
+                            <td colspan="4" class="adm-kosong">
                                 {{ request('search')
                                     ? 'Tidak ada hasil untuk pencarian ini.'
                                     : 'Tidak ada berkas yang perlu diverifikasi saat ini.' }}
@@ -137,11 +117,9 @@
         </div>
 
         @if (isset($pendaftars) && method_exists($pendaftars, 'links') && $pendaftars->hasPages())
-            <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800">
-                {{ $pendaftars->links() }}
-            </div>
+            <div class="adm-card-foot">{{ $pendaftars->links() }}</div>
         @endif
-    </section>
+    </x-admin.kartu>
 
 @endsection
 

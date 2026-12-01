@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', 'Dashboard Pengguna') - SiMagang</title>
+    <title>@yield('title', 'Dashboard Pengguna') - SIMANTARA</title>
 
     {{--
         Tema: pakai partial 'theme-script' SAJA (bukan 'tailwind-tema'),
@@ -34,7 +34,7 @@
 
 <body class="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 antialiased">
 
-    {{-- Navbar user (pill mengambang) --}}
+    {{-- Navbar user (kartu mengambang) --}}
     <x-user-navbar />
 
 
@@ -44,22 +44,20 @@
     </main>
 
 
-    {{-- Footer --}}
-    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    {{-- Footer: tepi kiri/kanan sama dengan navbar dan konten (max-w-6xl, px-4 sm:px-6 lg:px-8) --}}
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div class="px-4 sm:px-6 lg:px-8 py-6">
+            <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 sm:flex-row">
 
-            <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-
-                <p class="text-xs text-slate-400 dark:text-slate-500 text-center sm:text-left">
-                    © {{ date('Y') }} SiMagang Kabupaten Ponorogo
+                <p class="text-center text-xs text-slate-500 dark:text-slate-400 sm:text-left">
+                    © {{ date('Y') }} SIMANTARA Kabupaten Ponorogo
                 </p>
 
-                <p class="text-xs text-slate-400 dark:text-slate-500">
-                    Portal Pendaftaran PKL & Magang
+                <p class="text-xs text-slate-500 dark:text-slate-400">
+                    Portal Pendaftaran PKL &amp; Magang
                 </p>
 
             </div>
-
         </div>
     </footer>
 

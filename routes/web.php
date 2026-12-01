@@ -4,26 +4,26 @@ use App\Http\Controllers\Admin\DashboardAdminController;
 use App\Http\Controllers\Admin\DokumentasiAdminController;
 use App\Http\Controllers\Admin\InstansiAdminController;
 use App\Http\Controllers\Admin\PendaftarAdminController;
-use App\Http\Controllers\Admin\SuratBalasanAdminController;
-use App\Http\Controllers\Admin\VerifikasiAdminController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\SertifikatAdminController;
+use App\Http\Controllers\Admin\SuratBalasanAdminController;
+use App\Http\Controllers\Admin\SuratSelesaiAdminController;
+use App\Http\Controllers\Admin\TemplateSuratController;
+use App\Http\Controllers\Admin\VerifikasiAdminController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Publik\BerandaController;
 use App\Http\Controllers\Publik\ChatbotController;
-use App\Http\Controllers\Publik\InstansiPublikController;
 use App\Http\Controllers\Publik\DokumentasiPublikController;
+use App\Http\Controllers\Publik\InstansiPublikController;
 use App\Http\Controllers\SuperAdmin\DinasSuperAdminController;
 use App\Http\Controllers\SuperAdmin\PenggunaSuperAdminController;
 use App\Http\Controllers\User\DashboardUserController;
 use App\Http\Controllers\User\PendaftaranUserController;
 use App\Http\Controllers\User\ProfilUserController;
-use App\Http\Controllers\User\SuratBalasanUserController;
-use App\Http\Controllers\Admin\SertifikatAdminController;
 use App\Http\Controllers\User\SertifikatUserController;
-use App\Http\Controllers\Admin\SuratSelesaiAdminController;
+use App\Http\Controllers\User\SuratBalasanUserController;
 use App\Http\Controllers\User\SuratSelesaiUserController;
-use App\Http\Controllers\Admin\TemplateSuratController;
 use Illuminate\Support\Facades\Route;
 
 // Parameter id wajib angka, supaya segmen seperti "status" atau "riwayat" tidak pernah ditangkap sebagai {id}.
@@ -106,7 +106,7 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/{id}', 'destroy')->name('destroy');
             });
 
-            // Unduh surat balasan yang sudah terbit
+            // Unduh dokumen yang sudah diterbitkan
             Route::get('/{pendaftaran}/surat-balasan', SuratBalasanUserController::class)->name('surat');
             Route::get('/{pendaftaran}/surat-selesai', SuratSelesaiUserController::class)->name('surat-selesai');
             Route::get('/{pendaftaran}/sertifikat', SertifikatUserController::class)->name('sertifikat');
@@ -139,53 +139,50 @@ Route::middleware(['auth', 'admin'])
                 Route::get('/{id}', 'show')->name('show');
             });
 
+        // Verifikasi berkas & dokumen.
+        // Email ke pendaftar hanya dikirim otomatis dari verifikasi (update) saat status menjadi "diterima";
+        // dokumen (surat balasan, surat selesai, sertifikat) diterbitkan lewat sistem tanpa email.
+        Route::middleware('permission:verifikasi-pendaftar')->group(function () {
 
+            // Verifikasi pendaftar
+            Route::prefix('verifikasi')
+                ->name('verifikasi.')
+                ->controller(VerifikasiAdminController::class)
+                ->group(function () {
+                    Route::get('/', 'index')->name('index');
+                    Route::put('/{id}', 'update')->name('update');
+                });
 
-// Verifikasi berkas & surat
-Route::middleware('permission:verifikasi-pendaftar')->group(function () {
+            // Surat balasan
+            Route::prefix('pendaftaran/{id}/surat')
+                ->name('surat.')
+                ->controller(SuratBalasanAdminController::class)
+                ->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::get('/draf', 'draf')->name('draf');
+                    Route::post('/status', 'status')->name('status');
+                });
 
-    // Verifikasi pendaftar
-    Route::prefix('verifikasi')
-        ->name('verifikasi.')
-        ->controller(VerifikasiAdminController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::put('/{id}', 'update')->name('update');
+            // Sertifikat
+            Route::prefix('pendaftaran/{id}/sertifikat')
+                ->name('sertifikat.')
+                ->controller(SertifikatAdminController::class)
+                ->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::get('/draf', 'draf')->name('draf');
+                    Route::post('/status', 'status')->name('status');
+                });
+
+            // Surat selesai magang
+            Route::prefix('pendaftaran/{id}/surat-selesai')
+                ->name('surat-selesai.')
+                ->controller(SuratSelesaiAdminController::class)
+                ->group(function () {
+                    Route::get('/', 'show')->name('show');
+                    Route::get('/draf', 'draf')->name('draf');
+                    Route::post('/status', 'status')->name('status');
+                });
         });
-
-    // Surat balasan
-    Route::prefix('pendaftaran/{id}/surat')
-        ->name('surat.')
-        ->controller(SuratBalasanAdminController::class)
-        ->group(function () {
-            Route::get('/', 'show')->name('show');
-            Route::get('/draf', 'draf')->name('draf');
-            Route::post('/status', 'status')->name('status');
-            Route::post('/email', 'email')->name('email');
-        });
-
-    // Sertifikat
-    Route::prefix('pendaftaran/{id}/sertifikat')
-        ->name('sertifikat.')
-        ->controller(SertifikatAdminController::class)
-        ->group(function () {
-            Route::get('/', 'show')->name('show');
-            Route::get('/draf', 'draf')->name('draf');
-            Route::post('/status', 'status')->name('status');
-            Route::post('/email', 'email')->name('email');
-        });
-
-    // Surat selesai magang
-    Route::prefix('pendaftaran/{id}/surat-selesai')
-        ->name('surat-selesai.')
-        ->controller(SuratSelesaiAdminController::class)
-        ->group(function () {
-            Route::get('/', 'show')->name('show');
-            Route::get('/draf', 'draf')->name('draf');
-            Route::post('/status', 'status')->name('status');
-            Route::post('/email', 'email')->name('email');
-        });
-});
 
         // Bidang instansi
         Route::middleware('permission:kelola-instansi')
@@ -212,24 +209,24 @@ Route::middleware('permission:verifikasi-pendaftar')->group(function () {
             });
 
         // Template surat: super admin = bawaan, admin dinas = template dinasnya
-Route::middleware('permission:kelola-template-surat')
-    ->prefix('template-surat')
-    ->name('template.')
-    ->controller(TemplateSuratController::class)
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/sistem/{jenis}', 'sistem')->name('sistem');
-        Route::post('/{jenis}', 'unggah')->name('unggah')->where('jenis', '[a-z_]+');
-        Route::get('/{template}/unduh', 'unduh')->name('unduh');
-        Route::get('/{template}/pratinjau', 'pratinjau')->name('pratinjau');
-        Route::post('/{template}/pratinjau', 'buatPratinjau')->name('pratinjau.buat');
-        Route::post('/{template}/pratinjau/sekarang', 'buatPratinjauSekarang')->name('pratinjau.sekarang');
-        Route::get('/{template}/contoh', 'contoh')->name('contoh');
-        Route::post('/{template}/aktifkan', 'aktifkan')->name('aktifkan');
-        Route::delete('/{template}', 'hapus')->name('hapus');
-    });
-        // Khusus super admin (permission hanya dimiliki role super_admin)
+        Route::middleware('permission:kelola-template-surat')
+            ->prefix('template-surat')
+            ->name('template.')
+            ->controller(TemplateSuratController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/sistem/{jenis}', 'sistem')->name('sistem');
+                Route::post('/{jenis}', 'unggah')->name('unggah')->where('jenis', '[a-z_]+');
+                Route::get('/{template}/unduh', 'unduh')->name('unduh');
+                Route::get('/{template}/pratinjau', 'pratinjau')->name('pratinjau');
+                Route::post('/{template}/pratinjau', 'buatPratinjau')->name('pratinjau.buat');
+                Route::post('/{template}/pratinjau/sekarang', 'buatPratinjauSekarang')->name('pratinjau.sekarang');
+                Route::get('/{template}/contoh', 'contoh')->name('contoh');
+                Route::post('/{template}/aktifkan', 'aktifkan')->name('aktifkan');
+                Route::delete('/{template}', 'hapus')->name('hapus');
+            });
 
+        // Khusus super admin (permission hanya dimiliki role super_admin)
         Route::middleware('permission:kelola-dinas')
             ->prefix('dinas')
             ->name('dinas.')
@@ -242,18 +239,16 @@ Route::middleware('permission:kelola-template-surat')
                 Route::delete('/{id}', 'destroy')->name('destroy');
             });
 
-      Route::middleware('permission:kelola-admin')
-    ->prefix('pengguna')
-    ->name('pengguna.')
-    ->controller(PenggunaSuperAdminController::class)
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/user', 'user')->name('user');
-        Route::put('/{id}', 'update')->name('update');
+        Route::middleware('permission:kelola-admin')
+            ->prefix('pengguna')
+            ->name('pengguna.')
+            ->controller(PenggunaSuperAdminController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::get('/user', 'user')->name('user');
+                Route::put('/{id}', 'update')->name('update');
 
-        Route::patch('/{user}/status-akun', [
-            PenggunaController::class,
-            'updateStatusAkun'
-        ])->name('status-akun');
-    });
+                Route::patch('/{user}/status-akun', [PenggunaController::class, 'updateStatusAkun'])
+                    ->name('status-akun');
+            });
     });

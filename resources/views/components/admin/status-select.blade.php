@@ -1,6 +1,6 @@
 {{--
     Komponen: <x-admin.status-select :status="$item->status" :action="route('admin.verifikasi.update', $item->id)"
-                  :alasan-penolakan="$item->alasan_penolakan" :alasan-revisi="$item->alasan_revisi" />
+                  :alasan-penolakan="$item->alasan_penolakan" :alasan-revisi="$item->alasan_revisi" :ada-terbit="..." />
 
     Alasan penolakan/revisi diisi lewat modal (bukan inline di baris tabel), supaya
     tinggi baris selalu konsisten. Alasan disimpan di hidden input pada form baris ini.
@@ -8,13 +8,14 @@
 @props(['status', 'action', 'alasanPenolakan' => null, 'alasanRevisi' => null, 'adaTerbit' => false])
 
 @php
+    // Warna mengikuti lencana status (-100 / -800) agar sama dengan x-admin.badge-status.
     $warna = [
-        'pending'  => 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/25 dark:hover:bg-amber-500/20',
-        'diterima' => 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/25 dark:hover:bg-emerald-500/20',
-        'revisi'   => 'bg-orange-50 text-orange-800 border-orange-200 hover:bg-orange-100 dark:bg-orange-500/10 dark:text-orange-300 dark:border-orange-500/25 dark:hover:bg-orange-500/20',
-        'ditolak'  => 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100 dark:bg-rose-500/10 dark:text-rose-300 dark:border-rose-500/25 dark:hover:bg-rose-500/20',
-        'selesai'  => 'bg-cyan-50 text-cyan-800 border-cyan-200 hover:bg-cyan-100 dark:bg-cyan-500/10 dark:text-cyan-300 dark:border-cyan-500/25 dark:hover:bg-cyan-500/20',
-    ][$status] ?? 'bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+        'pending'  => 'bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-200/70 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/25 dark:hover:bg-amber-500/25',
+        'diterima' => 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-200/70 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/25 dark:hover:bg-emerald-500/25',
+        'revisi'   => 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-200/70 dark:bg-orange-500/15 dark:text-orange-300 dark:border-orange-500/25 dark:hover:bg-orange-500/25',
+        'ditolak'  => 'bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-200/70 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/25 dark:hover:bg-rose-500/25',
+        'selesai'  => 'bg-cyan-100 text-cyan-800 border-cyan-200 hover:bg-cyan-200/70 dark:bg-cyan-500/15 dark:text-cyan-300 dark:border-cyan-500/25 dark:hover:bg-cyan-500/25',
+    ][$status] ?? 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
 @endphp
 
 <form action="{{ $action }}" method="POST" class="js-status-form" data-current-status="{{ $status }}" data-ada-terbit="{{ $adaTerbit ? '1' : '0' }}">
@@ -23,9 +24,9 @@
 
     <div class="relative w-full">
         <select name="status" onchange="handleStatusSelectChange(this)"
-                class="js-status-dropdown appearance-none w-full h-9 pl-3 pr-9 rounded-lg border text-xs font-bold
-                       cursor-pointer transition focus:outline-none focus:ring-2 focus:ring-cyan-400/40 {{ $warna }}">
-            <option value="pending"  @selected($status === 'pending')>Menunggu</option>
+                class="js-status-dropdown h-9 w-full cursor-pointer appearance-none rounded-lg border pl-3 pr-9 text-sm font-semibold
+                       transition focus:outline-none focus:ring-2 focus:ring-cyan-400/40 {{ $warna }}">
+            <option value="pending"  @selected($status === 'pending')>Menunggu Verifikasi</option>
             <option value="diterima" @selected($status === 'diterima')>Diterima</option>
             <option value="revisi"   @selected($status === 'revisi')>Perlu Revisi</option>
             <option value="ditolak"  @selected($status === 'ditolak')>Ditolak</option>
@@ -46,27 +47,19 @@
 
 @once
 {{-- Modal global (satu untuk semua baris) --}}
-<div id="statusReasonModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center px-4"
+<div id="statusReasonModal" class="fixed inset-0 z-[70] hidden items-center justify-center px-4"
      role="dialog" aria-modal="true" aria-labelledby="statusReasonTitle">
     <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="cancelStatusReason()"></div>
 
-    <div class="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-transparent dark:border-slate-800 shadow-xl p-6">
-        <h3 id="statusReasonTitle" class="font-extrabold text-slate-900 dark:text-white text-base mb-1"></h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Alasan ini akan ditampilkan ke pendaftar.</p>
+    <div class="adm-card adm-card-body relative w-full max-w-md shadow-xl">
+        <h3 id="statusReasonTitle" class="adm-title"></h3>
+        <p class="adm-desc mb-4">Alasan ini akan ditampilkan ke pendaftar.</p>
 
-        <textarea id="statusReasonTextarea" rows="4" required
-                  class="w-full text-sm px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700
-                         bg-white dark:bg-slate-950/60 text-slate-800 dark:text-slate-100
-                         placeholder:text-slate-400 dark:placeholder:text-slate-500
-                         focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:focus:ring-cyan-500/20"></textarea>
+        <textarea id="statusReasonTextarea" rows="4" required class="adm-textarea"></textarea>
 
-        <div class="flex justify-end gap-2 mt-4">
-            <button type="button" onclick="cancelStatusReason()"
-                    class="h-9 px-4 text-xs font-bold rounded-lg transition
-                           text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">Batal</button>
-            <button type="button" onclick="confirmStatusReason()"
-                    class="h-9 px-5 text-xs font-bold text-white rounded-lg transition
-                           bg-slate-800 hover:bg-slate-900 dark:bg-blue-600 dark:hover:bg-blue-500">Simpan</button>
+        <div class="mt-4 flex justify-end gap-2">
+            <button type="button" onclick="cancelStatusReason()" class="adm-btn adm-btn-netral">Batal</button>
+            <button type="button" onclick="confirmStatusReason()" class="adm-btn adm-btn-utama">Simpan</button>
         </div>
     </div>
 </div>
@@ -116,7 +109,14 @@
         textarea.value = hiddenInput.value || '';
 
         modal.classList.remove('hidden');
+        modal.classList.add('flex');
         setTimeout(() => textarea.focus(), 50);
+    }
+
+    function closeStatusReasonModal() {
+        const modal = document.getElementById('statusReasonModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
     }
 
     function confirmStatusReason() {
@@ -132,13 +132,13 @@
         );
 
         hiddenInput.value = textarea.value;
-        document.getElementById('statusReasonModal').classList.add('hidden');
+        closeStatusReasonModal();
 
         statusReasonActiveForm.submit();
     }
 
     function cancelStatusReason() {
-        document.getElementById('statusReasonModal').classList.add('hidden');
+        closeStatusReasonModal();
 
         if (statusReasonActiveForm) {
             const select = statusReasonActiveForm.querySelector('.js-status-dropdown');
@@ -151,7 +151,9 @@
 
     // Esc menutup modal (sama seperti Batal)
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !document.getElementById('statusReasonModal').classList.contains('hidden')) {
+        const modal = document.getElementById('statusReasonModal');
+
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
             cancelStatusReason();
         }
     });

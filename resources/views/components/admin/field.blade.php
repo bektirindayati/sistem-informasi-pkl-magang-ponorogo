@@ -2,8 +2,6 @@
 @props(['label' => ''])
 
 <div {{ $attributes }}>
-    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-200 mb-2">
-        {{ $label }}
-    </label>
+    <label class="adm-field-label">{{ $label }}</label>
     {{ $slot }}
 </div>

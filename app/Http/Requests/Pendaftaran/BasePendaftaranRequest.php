@@ -172,7 +172,7 @@ abstract class BasePendaftaranRequest extends FormRequest
     {
         $aturan = $this->aturanDataDiri('required', 'anggota.*.');
         $aturan['anggota.*.nim_nisn'][] = 'distinct';
-        $aturan['anggota.*.nomor_surat_pengantar'] = ['required', 'string', 'max:100'];
+        $aturan['anggota.*.nomor_surat_pengantar'] = [$wajib === 'required' ? 'required' : 'nullable', 'string', 'max:100'];
         $aturan['anggota.*.id']  = ['nullable', 'integer'];
         $aturan['anggota.*.uid'] = ['nullable', 'string', 'max:40'];
 

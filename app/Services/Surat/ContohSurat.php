@@ -35,7 +35,7 @@ class ContohSurat
         try {
             copy($docx, $kerja . '/contoh.docx');
 
-            $profil = str_replace('\\', '/', $kerja . '/profil');
+            $profil = str_replace(['\\', ' '], ['/', '%20'], $kerja . '/profil');
             $proses = new Process([
                 (string) config('surat.libreoffice', 'soffice'),
                 '-env:UserInstallation=file://' . (str_starts_with($profil, '/') ? '' : '/') . $profil,
@@ -43,16 +43,22 @@ class ContohSurat
                 '--convert-to', 'pdf', '--outdir', $kerja, $kerja . '/contoh.docx',
             ]);
             $proses->setTimeout(100);
-            $proses->run();
+$proses->run();
 
-            $pdf = $kerja . '/contoh.pdf';
+$pdf = $kerja . '/contoh.pdf';
 
-            if (! is_file($pdf)) {
-                throw new \RuntimeException(
-                    'LibreOffice tidak dapat membuat PDF. Pastikan terpasang dan LIBREOFFICE_PATH di .env benar. '
-                    . Str::limit(trim($proses->getErrorOutput() ?: $proses->getOutput()), 200)
-                );
-            }
+// Di Windows, soffice.exe kadang kembali sebelum berkas selesai ditulis.
+for ($i = 0; $i < 40 && ! is_file($pdf); $i++) {
+    usleep(500000);
+}
+usleep(300000);
+
+if (! is_file($pdf)) {
+    throw new \RuntimeException(
+        'LibreOffice tidak dapat membuat PDF. Pastikan terpasang dan LIBREOFFICE_PATH di .env benar. '
+        . Str::limit(trim($proses->getErrorOutput() ?: $proses->getOutput()), 200)
+    );
+}
 
             return file_get_contents($pdf);
         } finally {

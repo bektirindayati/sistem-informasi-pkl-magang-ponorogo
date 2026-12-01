@@ -1,4 +1,4 @@
-{{-- <x-admin.stat-card icon="clock" color="amber" label="Menunggu Review" :value="3" catatan="..." :href="route('...')" /> --}}
+{{-- <x-admin.stat-card icon="clock" color="amber" label="Menunggu Verifikasi" :value="3" catatan="..." :href="route('...')" /> --}}
 @props(['icon' => 'document', 'color' => 'cyan', 'label' => '', 'value' => 0, 'catatan' => null, 'href' => null])
 
 @php
@@ -12,22 +12,22 @@
     $w = $warna[$color] ?? $warna['cyan'];
 @endphp
 
-<div {{ $attributes->merge(['class' => 'group relative overflow-hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none p-5 flex items-center gap-4 transition hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-none']) }}>
+<div {{ $attributes->merge(['class' => 'adm-card group relative flex items-center gap-4 overflow-hidden p-5 transition hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-none']) }}>
     @if ($href)
         <a href="{{ $href }}" class="absolute inset-0 z-10" aria-label="{{ $label }}"></a>
     @endif
 
-    <div class="absolute left-0 top-0 bottom-0 w-1 {{ $w['bar'] }}"></div>
+    <div class="absolute bottom-0 left-0 top-0 w-1 {{ $w['bar'] }}"></div>
 
-    <div class="w-12 h-12 shrink-0 rounded-2xl border flex items-center justify-center {{ $w['chip'] }}">
+    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border {{ $w['chip'] }}">
         <x-ikon :name="$icon" class="h-6 w-6" />
     </div>
 
     <div class="min-w-0">
-        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{{ $label }}</p>
-        <p class="text-3xl font-extrabold text-slate-900 dark:text-white leading-none mt-1.5">{{ $value }}</p>
+        <p class="adm-label">{{ $label }}</p>
+        <p class="mt-1.5 text-3xl font-extrabold leading-none text-slate-900 dark:text-white">{{ $value }}</p>
         @if ($catatan)
-            <p class="mt-1.5 text-xs text-slate-400 dark:text-slate-500">{{ $catatan }}</p>
+            <p class="adm-sub mt-1.5">{{ $catatan }}</p>
         @endif
     </div>
 </div>

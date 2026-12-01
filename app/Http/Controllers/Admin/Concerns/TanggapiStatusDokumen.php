@@ -2,34 +2,39 @@
 
 namespace App\Http\Controllers\Admin\Concerns;
 
-use App\Models\PendaftaranMagang;
-use App\Services\PendaftaranNotifier;
 use Illuminate\Http\RedirectResponse;
 
 trait TanggapiStatusDokumen
 {
-    protected function tanggapan(string $status, string $nama): RedirectResponse
-    {
-        return back()->with('success', $status === 'diterbitkan'
-            ? "{$nama} berhasil diterbitkan. Pendaftar dapat mengunduhnya melalui dashboard."
-            : "Status {$nama} disimpan: sedang diproses.");
-    }
-
-    /** Kirim email dokumen (PDF terlampir) ke pendaftar. Hanya untuk dokumen yang sudah diterbitkan. */
-    protected function kirimEmail(PendaftaranMagang $p, PendaftaranNotifier $notifier, string $jenis, string $nama): RedirectResponse
-    {
-        $terbit = match ($jenis) {
-            'balasan'    => $p->suratTerbit(),
-            'selesai'    => $p->suratSelesaiTerbit(),
-            'sertifikat' => $p->sertifikatTerbit(),
+    /**
+     * Pesan setelah tombol Terbitkan / Batalkan / Unggah / Hapus ditekan.
+     *
+     * Form unggah dan hapus mengirim status yang sedang berlaku, jadi pesan tidak boleh
+     * hanya mengikuti $status (kalau tidak, mengganti PDF pada surat yang sudah terbit
+     * akan memunculkan "berhasil diterbitkan" lagi).
+     *
+     * @param  string       $status           status yang dikirim form ('diproses' | 'diterbitkan')
+     * @param  string       $nama             nama dokumen, mis. "Surat balasan"
+     * @param  bool         $sebelumnyaTerbit status terbit SEBELUM perubahan disimpan
+     * @param  string|null  $aksiBerkas       'diunggah' | 'dihapus' bila request ini mengubah PDF
+     */
+    protected function tanggapan(
+        string $status,
+        string $nama,
+        bool $sebelumnyaTerbit = false,
+        ?string $aksiBerkas = null
+    ): RedirectResponse {
+        $pesan = match (true) {
+            $aksiBerkas !== null
+                => 'PDF ' . lcfirst($nama) . " berhasil {$aksiBerkas}.",
+            $status === 'diterbitkan' && ! $sebelumnyaTerbit
+                => "{$nama} berhasil diterbitkan. Pendaftar dapat mengunduhnya melalui dashboard.",
+            $status === 'diproses' && $sebelumnyaTerbit
+                => "{$nama} ditarik dari pendaftar dan kembali berstatus diproses.",
+            default
+                => "{$nama} tidak berubah.",
         };
 
-        if (! $terbit) {
-            return back()->with('error', "{$nama} belum diterbitkan, jadi emailnya belum bisa dikirim.");
-        }
-
-        return $notifier->dokumen($p, $jenis)
-            ? back()->with('success', "Email {$nama} sudah dijadwalkan untuk dikirim ke pendaftar.")
-            : back()->with('error', "Email {$nama} gagal dijadwalkan (alamat email pendaftar kosong atau antrean bermasalah).");
+        return back()->with('success', $pesan);
     }
 }

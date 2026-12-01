@@ -10,7 +10,6 @@ use App\Services\PendaftaranNotifier;
 use App\Services\Surat\SertifikatService;
 use App\Services\Surat\SuratBalasanService;
 use App\Services\Surat\SuratSelesaiService;
-use Illuminate\Http\RedirectResponse;
 
 /** Verifikasi berkas: daftar pengajuan masuk (+ pencarian nama) dan ubah status. */
 class VerifikasiAdminController extends Controller
@@ -20,7 +19,8 @@ class VerifikasiAdminController extends Controller
      */
     public function index(PencarianRequest $request)
     {
-        $pendaftars = PendaftaranMagang::withCount('anggotas')
+        $pendaftars = PendaftaranMagang::with(['dinas', 'bidang'])
+            ->withCount('anggotas')
             ->latest()
             ->untukAdmin($request->user())
             ->sudahDikirim()
@@ -33,46 +33,49 @@ class VerifikasiAdminController extends Controller
 
     /**
      * Memperbarui status verifikasi pendaftaran.
+     * Ini satu-satunya tempat email dikirim: sekali, saat pertama kali diterima.
      */
     public function update(
-    UpdateStatusRequest $request,
-    SuratBalasanService $surat,
-    SuratSelesaiService $selesai,
-    SertifikatService $sertifikat,
-    PendaftaranNotifier $notifier
-) {
-    $pendaftaran = $request->pendaftaran();
-    $sebelumnya  = $pendaftaran->status;
-    $data        = $request->dataStatus();
-    $baru        = $data['status'];
+        UpdateStatusRequest $request,
+        SuratBalasanService $surat,
+        SuratSelesaiService $selesai,
+        SertifikatService $sertifikat,
+        PendaftaranNotifier $notifier
+    ) {
+        $pendaftaran = $request->pendaftaran();
+        $sebelumnya  = $pendaftaran->status;
+        $data        = $request->dataStatus();
+        $baru        = $data['status'];
 
-    $pendaftaran->update($data);
+        $pendaftaran->update($data);
 
-    // Dokumen yang sudah terbit ditarik bila status tidak lagi "diterima" atau "selesai".
-    if (! in_array($baru, ['diterima', 'selesai'], true)) {
-        if ($pendaftaran->suratTerbit()) {
-            $surat->tarik($pendaftaran);
+        // Dokumen yang sudah terbit ditarik bila status tidak lagi "diterima" atau "selesai".
+        if (! in_array($baru, ['diterima', 'selesai'], true)) {
+            if ($pendaftaran->suratTerbit()) {
+                $surat->tarik($pendaftaran);
+            }
+            if ($pendaftaran->suratSelesaiTerbit()) {
+                $selesai->tarik($pendaftaran);
+            }
+            if ($pendaftaran->sertifikatTerbit()) {
+                $sertifikat->tarik($pendaftaran);
+            }
         }
-        if ($pendaftaran->suratSelesaiTerbit()) {
-            $selesai->tarik($pendaftaran);
+
+        $baruDiterima = $baru === 'diterima' && ! in_array($sebelumnya, ['diterima', 'selesai'], true);
+
+        // Jangan menampilkan pesan sukses "email dijadwalkan" bersamaan dengan pesan gagal.
+        if ($baruDiterima && ! $notifier->diterima($pendaftaran)) {
+            return back()->with(
+                'error',
+                'Status tersimpan, tetapi email notifikasi gagal dijadwalkan. Periksa pengaturan email (MAIL_*) di .env dan alamat email pendaftar.'
+            );
         }
-        if ($pendaftaran->sertifikatTerbit()) {
-            $sertifikat->tarik($pendaftaran);
-        }
+
+        return back()->with('success', match (true) {
+            $baruDiterima       => 'Pendaftaran diterima. Email notifikasi telah dijadwalkan; surat balasan dan dokumen lain dapat disiapkan di panel di bawah.',
+            $baru === 'selesai' => 'Magang ditandai selesai.',
+            default             => 'Status verifikasi berkas berhasil diperbarui!',
+        });
     }
-
-    // Email hanya satu kali: saat pertama kali diterima.
-    $baruDiterima = $baru === 'diterima' && ! in_array($sebelumnya, ['diterima', 'selesai'], true);
-    $emailGagal = $baruDiterima && ! $notifier->diterima($pendaftaran);
-
-    $respons = back()->with('success', match (true) {
-        $baruDiterima => 'Pendaftaran diterima. Email notifikasi telah dijadwalkan; surat balasan dan dokumen lain dapat disiapkan di panel di bawah.',
-        $baru === 'selesai' => 'Magang ditandai selesai.',
-        default             => 'Status verifikasi berkas berhasil diperbarui!',
-    });
-
-    return $emailGagal
-    ? $respons->with('error', 'Status tersimpan, tetapi email notifikasi gagal dijadwalkan. Periksa pengaturan email (MAIL_*) di .env.')
-    : $respons;
-}
 }

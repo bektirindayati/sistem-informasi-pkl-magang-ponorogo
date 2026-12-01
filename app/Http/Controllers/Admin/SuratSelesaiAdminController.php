@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Http\Controllers\Admin\Concerns\TanggapiStatusDokumen;
+use App\Http\Controllers\Controller;
 use App\Models\PendaftaranMagang;
-use App\Services\PendaftaranNotifier;
 use App\Services\Surat\SuratSelesaiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,28 +62,16 @@ class SuratSelesaiAdminController extends Controller
             'surat_selesai.max'   => 'Ukuran PDF maksimal 5 MB.',
         ]);
 
-        $this->surat->simpanStatus(
-            $pendaftaran,
-            $data['status_surat_selesai'],
-            $request->file('surat_selesai')
-        );
+        $berkas     = $request->file('surat_selesai');
+        $sebelumnya = $pendaftaran->suratSelesaiTerbit();   // dibaca SEBELUM disimpan
+
+        $this->surat->simpanStatus($pendaftaran, $data['status_surat_selesai'], $berkas);
 
         return $this->tanggapan(
             $data['status_surat_selesai'],
-            'Surat selesai magang'
-        );
-    }
-
-    public function email(
-        Request $request,
-        int $id,
-        PendaftaranNotifier $notifier
-    ): RedirectResponse {
-        return $this->kirimEmail(
-            $this->cari($request, $id),
-            $notifier,
-            'selesai',
-            'surat selesai magang'
+            'Surat selesai magang',
+            $sebelumnya,
+            $berkas ? 'diunggah' : null
         );
     }
 }
