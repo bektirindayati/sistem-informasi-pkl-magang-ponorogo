@@ -7,14 +7,17 @@
 
 @php
     $peta = [
-        'pending'  => ['adm-badge-amber',   'Menunggu Verifikasi'],
-        'revisi'   => ['adm-badge-orange',  'Perlu Revisi'],
-        'diterima' => ['adm-badge-emerald', 'Diterima'],
-        'ditolak'  => ['adm-badge-rose',    'Ditolak'],
-        'selesai'  => ['adm-badge-cyan',    'Selesai Magang'],
+        'pending'  => ['adm-badge-amber',   'bg-amber-500',   'Menunggu Verifikasi'],
+        'revisi'   => ['adm-badge-orange',  'bg-orange-500',  'Perlu Revisi'],
+        'diterima' => ['adm-badge-emerald', 'bg-emerald-500', 'Diterima'],
+        'ditolak'  => ['adm-badge-rose',    'bg-rose-500',    'Ditolak'],
+        'selesai'  => ['adm-badge-cyan',    'bg-cyan-500',    'Selesai Magang'],
     ];
 
-    [$kelas, $teks] = $peta[$status] ?? ['adm-badge-slate', ucfirst((string) $status)];
+    [$kelas, $titik, $teks] = $peta[$status] ?? ['adm-badge-slate', 'bg-slate-400', ucfirst((string) $status)];
 @endphp
 
-<span class="adm-badge {{ $kelas }}">{{ $teks }}</span>
+<span class="adm-badge {{ $kelas }} inline-flex items-center gap-1.5 whitespace-nowrap font-semibold">
+    <span class="h-1.5 w-1.5 shrink-0 rounded-full {{ $titik }}" aria-hidden="true"></span>
+    <span>{{ $teks }}</span>
+</span>

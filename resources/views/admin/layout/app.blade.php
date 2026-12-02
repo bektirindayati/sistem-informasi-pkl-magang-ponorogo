@@ -50,7 +50,7 @@
 
             /* ---------- Teks ---------- */
             .adm-eyebrow { @apply text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-cyan-400; }
-            .adm-label   { @apply text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400; }
+            .adm-label { @apply text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500; }
             .adm-heading { @apply text-xl font-bold text-slate-900 dark:text-white; }
             .adm-title   { @apply text-lg font-bold text-slate-900 dark:text-white; }
             .adm-desc    { @apply mt-1 text-sm text-slate-500 dark:text-slate-400; }
@@ -58,7 +58,7 @@
             .adm-strong  { @apply font-semibold text-slate-900 dark:text-white; }
             .adm-sub     { @apply mt-0.5 text-xs text-slate-500 dark:text-slate-400; }
             .adm-kosong  { @apply px-6 py-12 text-center text-sm font-medium text-slate-500 dark:text-slate-400; }
-            .adm-value   { @apply mt-1 break-words text-sm font-medium text-slate-700 dark:text-slate-200; }
+            .adm-value { @apply mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100 break-words; }
             .adm-field-label { @apply mb-1.5 block text-sm font-semibold text-slate-800 dark:text-slate-200; }
             .adm-help    { @apply mt-1 text-xs text-slate-500 dark:text-slate-400; }
             .adm-error   { @apply mt-1 text-xs font-semibold text-rose-700 dark:text-rose-300; }
@@ -115,6 +115,17 @@
     </style>
 
     @stack('styles')
+
+    <script>
+        if (sessionStorage.getItem('simantara_scroll_' + window.location.pathname) !== null) {
+            document.documentElement.classList.add('simantara-restoring-scroll');
+        }
+    </script>
+    <style>
+        html.simantara-restoring-scroll #adminContentInner {
+            opacity: 0;
+        }
+    </style>
 </head>
 
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 antialiased flex h-screen overflow-hidden">
@@ -125,26 +136,103 @@
 
     {{--
         AREA UTAMA
-        Topbar dan konten berada dalam SATU area scroll. Dengan begitu scrollbar ada di
-        tepi kanan layar (bukan di bawah topbar), dan topbar (sticky) memiliki lebar
-        yang persis sama dengan konten, sehingga tepi kiri/kanannya selalu sejajar.
+        Topbar dan konten berada dalam SATU area scroll (#adminScrollArea).
     --}}
-    <div class="flex-1 min-w-0 min-h-0 overflow-y-auto">
+    <div id="adminScrollArea" class="flex-1 min-w-0 min-h-0 overflow-y-auto">
 
         {{-- TOPBAR --}}
         <x-admin.topbar />
 
         {{-- MAIN CONTENT: lebar penuh, padding sama dengan topbar (px-4 / md:px-8) --}}
         <main class="min-w-0">
-            <div class="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-7 space-y-6 md:space-y-7">
+            <div id="adminContentInner" class="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-7 space-y-6 md:space-y-7">
                 @yield('content')
             </div>
         </main>
 
     </div>
 
+    {{-- Pulihkan scroll setelah Tailwind CDN selesai menyuntikkan CSS, lalu tampilkan konten --}}
+    <script>
+        (function () {
+            const area = document.getElementById('adminScrollArea');
+            const key = 'simantara_scroll_' + window.location.pathname;
+            const saved = sessionStorage.getItem(key);
 
-    {{-- MOBILE SIDEBAR SCRIPT --}}
+            if (!area || saved === null) {
+                document.documentElement.classList.remove('simantara-restoring-scroll');
+                return;
+            }
+
+            const targetScroll = parseInt(saved, 10) || 0;
+            const terapkanScroll = () => {
+                area.scrollTop = targetScroll;
+                document.documentElement.classList.remove('simantara-restoring-scroll');
+            };
+
+            // Tunggu Tailwind CDN menyuntikkan <style> agar tinggi kontainer sudah valid
+            const observer = new MutationObserver(() => {
+                if (area.scrollHeight > area.clientHeight) {
+                    area.scrollTop = targetScroll;
+                    if (Math.abs(area.scrollTop - targetScroll) <= 2) {
+                        observer.disconnect();
+                        document.documentElement.classList.remove('simantara-restoring-scroll');
+                    }
+                }
+            });
+
+            observer.observe(document.head, { childList: true });
+
+            // Pengaman: pastikan konten selalu tampil maksimal dalam 120ms meski posisi scroll di paling atas (0)
+            setTimeout(() => {
+                observer.disconnect();
+                terapkanScroll();
+            }, 120);
+        })();
+    </script>
+
+
+    {{-- FLOATING TOAST NOTIFICATION --}}
+    @if (session('success') || session('error'))
+        @php
+            $isSuccess  = session()->has('success');
+            $pesanToast = session('success') ?? session('error');
+        @endphp
+
+        <div id="simantaraToast"
+             role="status"
+             class="fixed right-4 top-24 z-[80] flex max-w-sm items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-lg transition-all duration-300
+                    {{ $isSuccess
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-slate-900 dark:text-emerald-200'
+                        : 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-500/30 dark:bg-slate-900 dark:text-rose-200' }}">
+            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full
+                         {{ $isSuccess ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white' }}">
+                @if ($isSuccess)
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                    </svg>
+                @else
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                @endif
+            </span>
+
+            <div class="min-w-0 flex-1 text-sm font-semibold leading-snug">
+                {{ $pesanToast }}
+            </div>
+
+            <button type="button" onclick="tutupSimantaraToast()" aria-label="Tutup notifikasi"
+                    class="rounded-lg p-1 opacity-60 transition hover:opacity-100">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    @endif
+
+
+    {{-- 2. MOBILE SIDEBAR, SCROLL PERSISTENCE (TERMASUK REFRESH F5) & TOAST SCRIPT --}}
     <script>
         const openBtn = document.getElementById('openSidebarBtn');
         const closeBtn = document.getElementById('closeSidebarBtn');
@@ -152,27 +240,50 @@
         const backdrop = document.getElementById('mobileSidebarBackdrop');
 
         function toggleSidebar() {
-
             if (sidebar) {
                 sidebar.classList.toggle('-translate-x-full');
             }
-
             if (backdrop) {
                 backdrop.classList.toggle('hidden');
             }
         }
 
-        if (openBtn) {
-            openBtn.addEventListener('click', toggleSidebar);
+        if (openBtn) openBtn.addEventListener('click', toggleSidebar);
+        if (closeBtn) closeBtn.addEventListener('click', toggleSidebar);
+        if (backdrop) backdrop.addEventListener('click', toggleSidebar);
+
+        // Tutup toast melayang
+        function tutupSimantaraToast() {
+            const toast = document.getElementById('simantaraToast');
+            if (!toast) return;
+            toast.classList.add('opacity-0', 'translate-y-2');
+            setTimeout(() => toast.remove(), 300);
         }
 
-        if (closeBtn) {
-            closeBtn.addEventListener('click', toggleSidebar);
-        }
+        // Simpan posisi scroll #adminScrollArea saat digeser, submit form, maupun Refresh (F5)
+        (function () {
+            const scrollArea = document.getElementById('adminScrollArea');
+            if (!scrollArea) return;
 
-        if (backdrop) {
-            backdrop.addEventListener('click', toggleSidebar);
-        }
+            const storageKey = 'simantara_scroll_' + window.location.pathname;
+            const simpanScroll = () => {
+                sessionStorage.setItem(storageKey, String(scrollArea.scrollTop));
+            };
+
+            scrollArea.addEventListener('scroll', simpanScroll, { passive: true });
+            window.addEventListener('pagehide', simpanScroll);
+
+            // Jika floating toast aktif, sembunyikan alert inline pertama di konten agar tidak tampil ganda
+            const toast = document.getElementById('simantaraToast');
+            if (toast) {
+                const contentInner = document.getElementById('adminContentInner');
+                const inlineAlert = contentInner?.querySelector('[role="alert"]');
+                if (inlineAlert) {
+                    inlineAlert.classList.add('hidden');
+                }
+                setTimeout(tutupSimantaraToast, 4000);
+            }
+        })();
     </script>
 
 
