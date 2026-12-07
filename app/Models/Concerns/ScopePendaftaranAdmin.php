@@ -40,6 +40,12 @@ trait ScopePendaftaranAdmin
             ->orWhere('nim_nisn', 'like', "%{$kata}%"))));
 }
 
+/** Tanggal mulai magang jatuh pada tahun tertentu (null = semua tahun). */
+public function scopeTahunMulai($query, ?int $tahun)
+{
+    return $query->when($tahun, fn ($q) => $q->whereBetween('tanggal_mulai', ["{$tahun}-01-01", "{$tahun}-12-31"]));
+}
+
     /** Pending, atau diterima tapi belum lewat tanggal_selesai. */
    /**
  * Pending dan diterima yang belum ditandai selesai.

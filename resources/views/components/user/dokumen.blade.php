@@ -31,7 +31,7 @@
                     <x-button :href="route($c['rute'], $p->id)" variant="secondary" size="sm" target="_blank">Lihat</x-button>
                 </div>
             @elseif ($p->sertifikatFiles->count() > 1)
-                <x-button :href="route($c['rute'], ['pendaftaran' => $p->id, 'unduh' => 1])" variant="secondary" size="sm" class="shrink-0">
+                <x-button :href="route($c['rute'], ['pendaftaran' => $p->id, 'unduh' => 1])" variant="secondary" size="sm" class="shrink-0" data-skm-unduh>
                     Unduh Semua (ZIP)
                 </x-button>
             @endif
@@ -59,7 +59,7 @@
 
                         @if ($x['file'])
                             <div class="flex shrink-0 items-center gap-2">
-                                <x-button :href="route($c['rute'], ['pendaftaran' => $p->id, 'berkas' => $x['file']->id, 'unduh' => 1])" variant="success" size="sm">Unduh</x-button>
+                                <x-button :href="route($c['rute'], ['pendaftaran' => $p->id, 'berkas' => $x['file']->id, 'unduh' => 1])" variant="success" size="sm" data-skm-unduh>Unduh</x-button>
                                 <x-button :href="route($c['rute'], ['pendaftaran' => $p->id, 'berkas' => $x['file']->id])" variant="secondary" size="sm" target="_blank">Lihat</x-button>
                             </div>
                         @else

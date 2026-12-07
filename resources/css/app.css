@@ -12,3 +12,49 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+@layer components {
+
+    /* Kartu */
+    .usr-card {
+        @apply rounded-2xl border border-slate-200 bg-white shadow-sm
+               dark:border-slate-700 dark:bg-[#111b32];
+    }
+    .usr-card-body {
+        @apply p-5 sm:p-6;
+    }
+
+    /* Teks */
+    .usr-title {
+        @apply text-base font-bold text-slate-900 dark:text-white;
+    }
+    .usr-label {
+        @apply text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-300;
+    }
+    .usr-value {
+        @apply mt-1 break-words text-sm font-semibold text-slate-800 dark:text-white;
+    }
+    .usr-muted {
+        @apply text-sm text-slate-500 dark:text-slate-300;
+    }
+
+    /* Tombol */
+    .usr-btn {
+        @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border font-bold
+               shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400;
+    }
+    .usr-btn-sm {
+        @apply h-8 px-3 text-xs;
+    }
+    .usr-btn-lembut {
+        @apply border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100
+               dark:border-cyan-500/30 dark:bg-cyan-500/10 dark:text-cyan-300 dark:hover:bg-cyan-500/20;
+    }
+
+    /* Badge */
+    .usr-badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+    .usr-badge-slate {
+        @apply bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300;
+    }
+}

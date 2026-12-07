@@ -31,9 +31,9 @@
                 <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto]
                             sm:items-center gap-x-8 gap-y-4">
 
-                    {{-- INFORMASI PENGAJUAN --}}
+                                        {{-- INFORMASI PENGAJUAN --}}
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="text-sm font-bold text-slate-900 dark:text-white">
                                 Pendaftaran #{{ $riwayat->count() - $index }}
                             </span>
@@ -41,30 +41,20 @@
                             <x-status-badge :status="$item->status" />
                         </div>
 
-                        <p class="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
+                        <p class="mt-2 truncate text-sm font-medium text-slate-700 dark:text-slate-300">
                             {{ $item->dinas_tujuan ?? 'Instansi belum dipilih' }}
 
-                            @if($item->divisi)
-                                <span class="text-slate-400 dark:text-slate-600 mx-1">•</span>
+                            @if ($item->divisi)
+                                <span class="mx-1 text-slate-400 dark:text-slate-600">•</span>
                                 {{ $item->divisi }}
                             @endif
                         </p>
 
-<p class="mt-2 text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
-    {{ $item->dinas_tujuan ?? 'Instansi belum dipilih' }}
-
-    @if($item->divisi)
-        <span class="text-slate-400 dark:text-slate-600 mx-1">•</span>
-        {{ $item->divisi }}
-    @endif
-</p>
-
-@if ($item->tipe === 'kelompok')
-    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        Kelompok · {{ $item->anggotas_count }} anggota
-    </p>
-@endif
-
+                        @if ($item->tipe === 'kelompok')
+                            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                                Kelompok · {{ $item->anggotas_count }} anggota
+                            </p>
+                        @endif
                     </div>
 
                     {{-- PERIODE DAN TANGGAL --}}

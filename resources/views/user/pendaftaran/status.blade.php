@@ -368,10 +368,15 @@
                         </x-button>
                     </form>
                 @endif
-
-            </x-card>
+                </x-card>
+            </div>
 
         </div>
+
+        {{-- Pengingat SKM sebelum sertifikat diunduh --}}
+        @if (in_array($status, ['diterima', 'selesai'], true))
+            <x-pendaftaran.skm-popup :dinas="$pendaftaran->dinas" />
+        @endif
 
     @endif
 

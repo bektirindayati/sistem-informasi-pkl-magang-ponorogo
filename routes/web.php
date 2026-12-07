@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SertifikatAdminController;
 use App\Http\Controllers\Admin\SuratBalasanAdminController;
 use App\Http\Controllers\Admin\SuratSelesaiAdminController;
 use App\Http\Controllers\Admin\TemplateSuratController;
+use App\Http\Controllers\Admin\SkmAdminController;
 use App\Http\Controllers\Admin\VerifikasiAdminController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -137,6 +138,9 @@ Route::middleware(['auth', 'admin'])
             ->group(function () {
                 Route::get('/', 'index')->name('index');
                 Route::get('/{id}', 'show')->name('show');
+                Route::get('/', 'index')->name('index');
+                Route::get('/rekap', 'rekap')->name('rekap');
+                Route::get('/{id}', 'show')->name('show');
             });
 
         // Verifikasi berkas & dokumen.
@@ -224,6 +228,17 @@ Route::middleware(['auth', 'admin'])
                 Route::get('/{template}/contoh', 'contoh')->name('contoh');
                 Route::post('/{template}/aktifkan', 'aktifkan')->name('aktifkan');
                 Route::delete('/{template}', 'hapus')->name('hapus');
+            });
+
+        // Pengaturan SKM
+        Route::middleware('permission:kelola-template-surat')
+            ->prefix('skm')
+            ->name('skm.')
+            ->controller(SkmAdminController::class)
+            ->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::put('/', 'update')->name('update');
+                Route::delete('/gambar', 'hapusGambar')->name('hapus-gambar');
             });
 
         // Khusus super admin (permission hanya dimiliki role super_admin)

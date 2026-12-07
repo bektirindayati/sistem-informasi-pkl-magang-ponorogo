@@ -13,6 +13,7 @@ use App\Models\Dinas;
 use App\Models\InstansiBidang;
 use App\Models\PendaftaranMagang;
 use App\Services\SinkronAnggota;
+use App\Services\PendaftaranNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -23,9 +24,11 @@ use Illuminate\Support\Facades\Storage;
  */
 class PendaftaranUserController extends Controller
 {
-    public function __construct(private SinkronAnggota $anggota)
-    {
-    }
+    public function __construct(
+    private SinkronAnggota $anggota,
+    private PendaftaranNotifier $notifier,
+) {
+}
 
     // ---------- Form & penyimpanan ----------
 
@@ -225,6 +228,8 @@ private function simpan(
     PendaftaranMagang $pendaftaran,
     BasePendaftaranRequest $request
 ): array {
+    $sebelum = $pendaftaran->status;
+
     $pendaftaran->fill($request->dataPendaftaran());
 
     $baru = [];
@@ -252,6 +257,11 @@ private function simpan(
     }
 
     Storage::disk(PendaftaranMagang::DISK_BERKAS)->delete($hasil['hapus']);
+
+    // Admin dinas hanya diberi tahu saat pengajuan benar-benar dikirim (bukan simpan draft).
+    if ($sebelum !== 'pending' && $pendaftaran->status === 'pending') {
+        $this->notifier->pengajuanMasuk($pendaftaran, ulang: $sebelum === 'revisi');
+    }
 
     return [$pendaftaran, $hasil['peta']];
 }

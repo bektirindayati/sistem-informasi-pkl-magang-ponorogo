@@ -30,6 +30,8 @@ protected $fillable = [
     'faksimile',
     'email',
     'website',
+    'skm_tautan',
+    'skm_gambar',
 
     // Pejabat penandatangan
     'nama_pejabat',

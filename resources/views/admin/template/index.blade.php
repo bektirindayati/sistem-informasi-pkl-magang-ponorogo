@@ -1,6 +1,6 @@
 @extends('admin.layout.app')
 
-@section('page-title', 'Template Surat')
+@section('page-title', 'Pengaturan Surat & SKM')
 
 @section('content')
 
@@ -58,6 +58,7 @@
     @if (session('error'))
         <x-alert type="error">{{ session('error') }}</x-alert>
     @endif
+        <x-admin.tab-pengaturan />
 {{-- PENGANTAR (Simpel & kompak) --}}
     <x-admin.kartu>
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">

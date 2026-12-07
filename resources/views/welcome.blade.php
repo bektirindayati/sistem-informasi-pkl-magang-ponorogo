@@ -72,18 +72,14 @@
         <div class="mt-10 sm:mt-12 flex flex-row gap-2.5 sm:gap-4 w-full sm:w-auto justify-center">
 
             <a href="{{ route('user.pendaftaran.create') }}"
-               class="flex-1 sm:flex-none px-3.5 sm:px-8 py-3.5 sm:py-4
-                      bg-gradient-to-r from-blue-600 to-cyan-600
-                      hover:from-blue-700 hover:to-cyan-700
-                      text-white font-bold text-xs sm:text-sm rounded-xl
-                      shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30
-                      hover:-translate-y-0.5 transition-all duration-200
-                      flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap">
-                <span>Daftar Magang Sekarang</span>
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                </svg>
-            </a>
+   class="flex-1 sm:flex-none px-3.5 sm:px-8 py-3.5 sm:py-4
+          bg-[#4F5EE8] hover:bg-[#3F4ED8]
+          text-white font-bold text-xs sm:text-sm rounded-xl
+          shadow-lg shadow-[#4F5EE8]/25 hover:shadow-xl hover:shadow-[#4F5EE8]/30
+          hover:-translate-y-0.5 transition-all duration-200
+          flex items-center justify-center whitespace-nowrap">
+    Daftar Magang Sekarang
+</a>
 
             <a href="{{ route('user.pendaftaran.status') }}"
                class="flex-1 sm:flex-none px-3.5 sm:px-8 py-3.5 sm:py-4

@@ -28,7 +28,7 @@
     ];
 
     $pengaturan = [
-        ['kelola-template-surat', 'admin.template.index', 'template', 'Template Surat'],
+        ['kelola-template-surat', 'admin.template.index', 'template', 'Pengaturan Surat & SKM', request()->routeIs('admin.template.*', 'admin.skm.*')],
     ];
 
     $judul = 'mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
@@ -85,9 +85,9 @@
             <p class="{{ $judul }}">Pengaturan</p>
 
             <div class="space-y-1">
-                @foreach ($pengaturan as [$izin, $rute, $ikon, $nama])
+                    @foreach ($pengaturan as [$izin, $rute, $ikon, $nama, $aktifCustom])
                     @can($izin)
-                        <x-admin.nav-link :route="$rute" :icon="$ikon">{{ $nama }}</x-admin.nav-link>
+                        <x-admin.nav-link :route="$rute" :icon="$ikon" :active="$aktifCustom">{{ $nama }}</x-admin.nav-link>
                     @endcan
                 @endforeach
             </div>

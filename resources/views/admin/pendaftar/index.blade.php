@@ -34,24 +34,77 @@
 
     <section class="adm-card min-w-0 overflow-hidden">
 
-        {{-- HEADER: judul + pencarian (menyaring semua tab saat mengetik) --}}
+               {{-- HEADER: judul + pencarian + pilihan tahun + unduh rekap --}}
         <div class="adm-card-head lg:items-center">
             <div>
                 <h2 class="adm-title">Data Pendaftar</h2>
                 <p class="adm-desc">
                     <span id="hitungTampil" class="font-semibold text-slate-700 dark:text-slate-200">{{ $total }}</span>
                     dari {{ $total }} pengajuan
+                    @if ($tahun)
+                        <span class="mx-1 text-slate-300 dark:text-slate-600" aria-hidden="true">•</span>
+                        mulai magang tahun {{ $tahun }}
+                    @endif
                 </p>
             </div>
 
-            <div class="relative w-full lg:w-[420px]">
-                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
-                     fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
-                </svg>
-                <input type="search" id="cari" autocomplete="off"
-                       placeholder="Cari nama atau NIM, termasuk anggota kelompok..."
-                       class="adm-input pl-9">
+            <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto">
+
+                {{-- Pencarian --}}
+                <div class="relative w-full sm:flex-1 lg:w-[340px] lg:flex-none">
+                    <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+                         fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z"/>
+                    </svg>
+                    <input type="search" id="cari" autocomplete="off"
+                           placeholder="Cari nama atau NIM, termasuk anggota kelompok..."
+                           class="adm-input pl-9">
+                </div>
+
+                @unless ($filter)
+                    {{-- Pilihan tahun: memuat ulang halaman dengan ?tahun=... --}}
+                    <form method="GET" action="{{ route('admin.pendaftar.index') }}" class="relative w-full sm:w-44">
+                        <label for="tahun" class="sr-only">Tahun mulai magang</label>
+                        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/>
+                        </svg>
+                        <select id="tahun" name="tahun" onchange="this.form.submit()"
+                                class="adm-input cursor-pointer appearance-none pl-9 pr-9">
+                            <option value="">Semua tahun</option>
+                            @foreach ($daftarTahun as $th)
+                                <option value="{{ $th }}" @selected($th === $tahun)>{{ $th }}</option>
+                            @endforeach
+                        </select>
+                        <svg class="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" xmlns="http://www.w3.org/2000/svg"
+                             fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                        </svg>
+                    </form>
+
+                                        {{-- Unduh rekap: Excel (utama) + CSV, mengikuti tahun yang sedang dipilih --}}
+                    <div class="flex w-full shrink-0 sm:w-auto" role="group" aria-label="Unduh rekap">
+                        <a href="{{ route('admin.pendaftar.rekap', array_filter(['tahun' => $tahun, 'format' => 'xlsx'])) }}"
+                           title="{{ $tahun ? 'Unduh rekap Excel tahun ' . $tahun : 'Unduh rekap Excel semua tahun' }}"
+                           class="inline-flex h-10 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-l-xl bg-cyan-600 px-4
+                                  text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700
+                                  focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2
+                                  dark:bg-cyan-500 dark:text-slate-950 dark:hover:bg-cyan-400 dark:focus-visible:ring-offset-slate-900 sm:flex-none">
+                            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/>
+                            </svg>
+                            Unduh Excel
+                        </a>
+                        <a href="{{ route('admin.pendaftar.rekap', array_filter(['tahun' => $tahun, 'format' => 'csv'])) }}"
+                           title="{{ $tahun ? 'Unduh rekap CSV tahun ' . $tahun : 'Unduh rekap CSV semua tahun' }}"
+                           class="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-r-xl border border-l-0 border-slate-300 bg-white px-3.5
+                                  text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50
+                                  focus:outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2
+                                  dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:focus-visible:ring-offset-slate-900">
+                            CSV
+                        </a>
+                    </div>
+                @endunless
             </div>
         </div>
 
